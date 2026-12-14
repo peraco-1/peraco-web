@@ -6,7 +6,7 @@
 <section id="shop" class="view active"><div class="hero"><h1>Compra para tu restaurante</h1><p>Encuentra productos de PeraCo y arma tu pedido en pocos pasos.</p></div><input class="input search" id="search" placeholder="Buscar papa, tomate, huevos..." oninput="renderProducts()"><div class="grid" id="products"></div></section>
 <section id="orders" class="view"><div class="hero"><h1>Mis pedidos</h1><p>Historial de compras realizadas desde este dispositivo.</p></div><div id="orderList"></div></section>
 <section id="provider" class="view"><div class="hero"><h1>Panel del proveedor</h1><p>Vista rápida de los pedidos que llegan a la plaza.</p></div><div id="providerList"></div></section>
-<section id="admin" class="view"><div class="hero"><h1>Administración PeraCo</h1><p>Acceso privado y gestión de alertas operativas.</p></div><div id="adminLogin" class="card"><h3>Iniciar sesión</h3><form class="form" id="adminForm"><label for="adminEmail">Correo electrónico</label><input id="adminEmail" class="input" type="email" autocomplete="username" required><label for="adminPassword">Contraseña</label><input id="adminPassword" class="input" type="password" autocomplete="current-password" required><button class="btn" id="adminSubmit">Ingresar</button></form></div><div id="adminPrivate" hidden><div class="card"><div class="row"><strong id="adminIdentity"></strong><button class="btn secondary" onclick="adminLogout()">Cerrar sesión</button></div></div><br><div class="card"><div class="row"><h3>Alertas administrativas</h3><button class="btn" onclick="renderAdmin()">Actualizar</button></div><div id="adminAlerts"></div></div></div><p id="adminMessage" role="status" aria-live="polite"></p></section>
+<section id="admin" class="view"><div class="hero"><h1>Administración PeraCo</h1><p>Acceso privado y gestión de alertas operativas.</p></div><div id="adminLogin" class="card"><h3>Iniciar sesión</h3><form class="form" id="adminForm"><label for="adminEmail">Correo electrónico</label><input id="adminEmail" class="input" type="email" autocomplete="username" required><label for="adminPassword">Contraseña</label><input id="adminPassword" class="input" type="password" autocomplete="current-password" required><button class="btn" id="adminSubmit">Ingresar</button></form></div><div id="adminPrivate" hidden><div class="card"><div class="row"><strong id="adminIdentity"></strong><button class="btn secondary" onclick="adminLogout()">Cerrar sesión</button></div></div><br><div class="card"><div class="row"><h3>Alertas administrativas</h3><button class="btn" onclick="renderAdmin()">Actualizar</button></div><label for="adminFilter">Filtrar por estado</label><select class="input" id="adminFilter" onchange="renderAdmin()"><option value="todos">Todos</option><option value="pending">Pendientes</option><option value="in_progress">En gestión</option><option value="resolved">Resueltas</option><option value="dismissed">Descartadas</option></select><div id="adminAlerts"></div></div></div><p id="adminMessage" role="status" aria-live="polite"></p></section>
 <section id="delivery" class="view"><div class="hero"><h1>Panel del repartidor</h1><p>Disponible cuando se integre la autenticación por SMS y la asignación de entregas.</p></div></section></main><div class="cart" onclick="openCart()">🛒 Carrito <span class="badge" id="cartCount">0</span></div>
 <script>
 const seed=[
@@ -420,8 +420,68 @@ const adminEl = id => document.getElementById(id);
 function adminMessage(text){adminEl('adminMessage').textContent=text;}
 function clearAdmin(){adminToken=null;adminGeneration++;adminEl('adminPrivate').hidden=true;adminEl('adminLogin').hidden=false;adminEl('adminAlerts').replaceChildren();adminEl('adminIdentity').textContent='';adminEl('adminPassword').value='';}
 async function adminLogout(){const token=adminToken;clearAdmin();adminMessage('Sesión cerrada.');if(token){try{await fetch(PERACO_SUPABASE_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:PERACO_SUPABASE_ANON_KEY,Authorization:'Bearer '+token}});}catch{adminMessage('Sesión local cerrada; no se pudo confirmar la revocación remota.');}}}
-async function adminRequest(){const response=await fetch(PERACO_SUPABASE_URL+'/functions/v1/administrar-alertas',{method:'POST',headers:{apikey:PERACO_SUPABASE_ANON_KEY,Authorization:'Bearer '+adminToken,'Content-Type':'application/json'},body:JSON.stringify({accion:'listar'})});const data=await response.json();if(response.status===401||response.status===403){clearAdmin();throw Error('Sesión inválida o acceso administrativo denegado.');}if(!response.ok||data.ok!==true||!Array.isArray(data.alertas))throw Error('No se pudieron consultar las alertas.');return data;}
-async function renderAdmin(){if(!adminToken)return;const generation=adminGeneration;adminMessage('Consultando alertas…');try{const data=await adminRequest();if(generation!==adminGeneration)return;adminEl('adminLogin').hidden=true;adminEl('adminPrivate').hidden=false;adminEl('adminIdentity').textContent='Administrador autorizado';const target=adminEl('adminAlerts');target.replaceChildren();if(!data.alertas.length){target.textContent='No hay alertas registradas.';}else{const table=document.createElement('table');table.className='table';const columns=[['Título','title'],['Tipo','alert_type'],['Prioridad','priority'],['Estado','status'],['Mensaje','message'],['Fecha','created_at']];const head=table.createTHead().insertRow();for(const [label] of columns){const th=document.createElement('th');th.textContent=label;head.appendChild(th);}const body=table.createTBody();for(const alert of data.alertas){const row=body.insertRow();for(const [,key] of columns)row.insertCell().textContent=String(alert[key]??'—');}target.appendChild(table);}adminMessage('Alertas recibidas: '+data.alertas.length);}catch(e){adminMessage(e.message||'Error de conexión.');}}
+let adminBusy = false;
+let adminRead = 0;
+async function adminRequest(payload, generation = adminGeneration){
+  const response=await fetch(PERACO_SUPABASE_URL+'/functions/v1/administrar-alertas',{method:'POST',headers:{apikey:PERACO_SUPABASE_ANON_KEY,Authorization:'Bearer '+adminToken,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data=await response.json();
+  if(generation!==adminGeneration) throw Error('La sesión cambió.');
+  if(response.status===401||response.status===403){clearAdmin();throw Error('Sesión inválida o acceso administrativo denegado.');}
+  if(!response.ok||data.ok!==true)throw Error(data.error||'No se pudo completar la solicitud.');
+  return data;
+}
+const adminStates={pending:'Pendiente',in_progress:'En gestión',resolved:'Resuelta',dismissed:'Descartada'};
+function adminDate(value){return value?new Date(value).toLocaleString('es-CO',{timeZone:'America/Bogota'}):'—';}
+async function manageAdminAlert(id, state){
+  if(adminBusy||!adminToken)return;
+  let notas=null;
+  if(state==='resolved'||state==='dismissed'){
+    notas=prompt('Indica el motivo de cierre (máximo 2000 caracteres):');
+    if(notas===null)return;
+    notas=notas.trim();
+    if(!notas||notas.length>2000){adminMessage('Debes escribir una justificación válida.');return;}
+  }
+  if(!confirm('¿Confirmas cambiar la alerta a '+adminStates[state]+'?'))return;
+  const generation=adminGeneration;
+  adminBusy=true;
+  adminEl('adminAlerts').querySelectorAll('button').forEach(b=>b.disabled=true);
+  adminMessage('Guardando cambios…');
+  try{
+    await adminRequest({accion:'gestionar',alert_id:id,nuevo_estado:state,notas},generation);
+    if(generation===adminGeneration){await renderAdmin();if(generation===adminGeneration)toast('Alerta actualizada');}
+  }catch(e){if(generation===adminGeneration||!adminToken)adminMessage(e.message||'Error de conexión.');}
+  finally{adminBusy=false;adminEl('adminAlerts').querySelectorAll('button').forEach(b=>b.disabled=false);}
+}
+async function renderAdmin(){
+  if(!adminToken)return;
+  const generation=adminGeneration, read=++adminRead;
+  adminMessage('Consultando alertas…');
+  try{
+    const data=await adminRequest({accion:'listar',estado:adminEl('adminFilter').value},generation);
+    if(generation!==adminGeneration||read!==adminRead)return;
+    if(!Array.isArray(data.alertas))throw Error('Respuesta de alertas inválida.');
+    adminEl('adminLogin').hidden=true;adminEl('adminPrivate').hidden=false;
+    adminEl('adminIdentity').textContent=(data.administrador?.nombre||'Administrador autorizado')+' · '+(data.administrador?.rol||'admin');
+    const target=adminEl('adminAlerts');target.replaceChildren();target.style.overflowX='auto';
+    if(!data.alertas.length){target.textContent='No hay alertas para este filtro.';}
+    else{
+      const table=document.createElement('table');table.className='table';
+      const columns=[['Título','title'],['Tipo','alert_type'],['Prioridad','priority'],['Estado','status'],['Mensaje','message'],['Fecha','created_at'],['Fecha de cierre','resolved_at'],['Justificación','resolution_notes'],['Responsable (ID)','resolved_by']];
+      const head=table.createTHead().insertRow();for(const [label] of [...columns,['Acciones','']]){const th=document.createElement('th');th.textContent=label;head.appendChild(th);}
+      const body=table.createTBody();
+      for(const item of data.alertas){
+        const row=body.insertRow();
+        for(const [,key] of columns)row.insertCell().textContent=key==='status'?(adminStates[item[key]]||item[key]):key.endsWith('_at')?adminDate(item[key]):String(item[key]??'—');
+        const cell=row.insertCell();
+        const actions=item.status==='pending'?[['Iniciar gestión','in_progress'],['Descartar','dismissed']]:item.status==='in_progress'?[['Resolver','resolved'],['Descartar','dismissed']]:[];
+        for(const [label,state] of actions){const button=document.createElement('button');button.className='btn '+(state==='dismissed'?'danger':'');button.textContent=label;button.style.margin='3px';button.disabled=adminBusy;button.onclick=()=>manageAdminAlert(item.id,state);cell.appendChild(button);}
+        if(!actions.length)cell.textContent='Sin acciones';
+      }
+      target.appendChild(table);
+    }
+    adminMessage('Alertas recibidas: '+data.alertas.length+' (máximo 100 por consulta).');
+  }catch(e){if(read===adminRead&&(generation===adminGeneration||!adminToken))adminMessage(e.message||'Error de conexión.');}
+}
 adminEl('adminForm').addEventListener('submit',async event=>{event.preventDefault();const button=adminEl('adminSubmit');button.disabled=true;adminMessage('Verificando credenciales…');try{const response=await fetch(PERACO_SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:PERACO_SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:adminEl('adminEmail').value.trim(),password:adminEl('adminPassword').value})});const data=await response.json();if(!response.ok||!data.access_token)throw Error('No fue posible iniciar sesión. Verifica tus credenciales.');adminToken=data.access_token;adminGeneration++;await renderAdmin();}catch(e){clearAdmin();adminMessage(e.message||'Error de conexión.');}finally{adminEl('adminPassword').value='';button.disabled=false;}});
 function toast(t){let d=document.createElement('div');d.textContent=t;d.style='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#18352a;color:#fff;padding:12px 16px;border-radius:10px;z-index:20';document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}// CONEXIÓN DE CATÁLOGO PÚBLICO SUPABASE (solo lectura de catalog_public).
 // Pega aquí Project URL y publishable/anon key. Nunca pegues service_role.
