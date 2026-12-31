@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://vhoyfnjbkytfedtzxhji.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>PeraCo | Portal privado</title>
+<style>
+:root{--green:#136c46;--deep:#123c2b;--mint:#e7f3e9;--paper:#f3f6f2;--line:#dce5dc;--ink:#1a3025;--muted:#64776b;--red:#ac382d;--amber:#8e5d14;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}a{color:var(--green)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #76b88a;outline-offset:2px}
+[hidden]{display:none!important}.top{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(18px,4vw,54px);background:var(--deep);color:white;gap:12px}.brand{font-size:24px;letter-spacing:-1px;font-weight:800;color:white;text-decoration:none}.top .small{color:#b8d9c1}.top a:not(.brand){color:#dceee0}.wrap{max-width:1280px;margin:30px auto;padding:0 24px}.login{max-width:480px;margin:64px auto;background:white;border:1px solid var(--line);border-radius:20px;padding:32px;box-shadow:0 16px 50px #14352b12}.login h1{font-size:29px;line-height:1.15;letter-spacing:-.8px;margin:12px 0}.field{display:grid;gap:5px;margin:14px 0}label{font-weight:650;font-size:13px}input,select{min-width:0;width:100%;border:1px solid #cdd9cd;border-radius:9px;background:#fff;padding:10px;color:var(--ink)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:9px;background:var(--green);color:white;font-weight:650;padding:10px 15px;text-decoration:none;white-space:normal}.btn.secondary{background:white;border-color:#cdd9cd;color:var(--deep)}.btn.danger{background:#fce9e7;color:var(--red);border-color:#f0cfc9}.btn.small{padding:7px 10px;font-size:13px}.login .btn{width:100%}.muted,.small{color:var(--muted)}.small{font-size:13px}.notice{border-left:4px solid var(--green);background:var(--mint);padding:12px 14px;margin:12px 0;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}.notice.error{border-color:var(--red);background:#fcebe8;color:#7f251d}.session{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.session h1{font-size:clamp(25px,4vw,34px);letter-spacing:-1px;margin:0}.session p{margin:3px 0}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0;border-bottom:1px solid var(--line);padding-bottom:12px}.nav button{background:transparent;border:0;color:var(--muted);font-weight:650;padding:9px 13px;border-radius:9px}.nav button[aria-current=page]{color:var(--deep);background:#dcecdf}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:16px 0}.metric,.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}.metric strong{font-size:29px;line-height:1.1;display:block;margin-top:8px;letter-spacing:-.9px}.metric.warn strong{color:var(--red)}.card{margin:13px 0}.card h2,.card h3{margin:0 0 8px}.card h2{font-size:20px}.card h3{font-size:17px}.card p{margin:6px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.filter{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 16px}.filter input{flex:1;min-width:180px}.filter select{width:auto;max-width:100%}.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:10px}.table{width:100%;border-collapse:collapse;background:white;font-size:14px}.table td,.table th{padding:11px 12px;text-align:left;border-bottom:1px solid #e8ede7;vertical-align:top;white-space:normal;overflow-wrap:anywhere}.table thead{background:#eef3ee}.table th{font-size:12px;color:var(--muted);font-weight:750}.table tr:last-child td{border-bottom:0}.pill{display:inline-block;white-space:nowrap;font-size:12px;padding:3px 9px;border-radius:99px;background:#e9f0e9;color:var(--deep);font-weight:650}.pill.bad{background:#fae4e1;color:var(--red)}.pill.wait{background:#fff1d5;color:var(--amber)}.subgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.line{border-top:1px solid var(--line);padding:10px 0}.item{background:#f6f8f5;border-radius:9px;padding:10px;margin:7px 0}.empty{padding:30px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:12px}.foot{margin:32px auto;text-align:center;color:var(--muted);font-size:12px}.login-note{padding:13px 0;color:var(--muted);font-size:14px}.detail{scroll-margin:10px}.accent{font-weight:700;color:var(--green)}@media(max-width:650px){.wrap{padding:0 13px;margin:18px auto}.top{padding:14px}.login{margin:25px auto;padding:23px}.top .small{display:none}.card{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:13px}.metric strong{font-size:23px}.table td,.table th{padding:8px}.session .actions{width:100%}.session .actions button{flex:1}.nav{gap:3px}.nav button{padding:8px}.tablebox{max-width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="./index.html">🍐 PeraCo</a>
+<span class="small">Operación y abastecimiento</span>
+<a href="./index.html">Volver al catálogo</a>
+</header>
+<main class="wrap">
+<section class="login" id="login">
+ <div class="small accent">ACCESO PRIVADO</div>
+ <h1>Ingresa a PeraCo</h1>
+ <p class="muted">Utiliza tu cuenta autorizada. El sistema abrirá el panel correspondiente a tu perfil.</p>
+ <form id="loginForm">
+  <div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" required></div>
+  <div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required></div>
+  <button type="submit" id="loginButton" class="btn">Iniciar sesión</button>
+ </form>
+ <div id="loginMessage" role="status" aria-live="polite"></div>
+ <div class="login-note">¿Tu cuenta no está habilitada? Contacta al equipo de PeraCo. Para comprar por WhatsApp no necesitas una cuenta.</div>
+</section>
+<section id="application" hidden>
+ <div class="session"><div><h1 id="roleTitle"></h1><p class="muted" id="identity"></p></div><div class="actions"><button class="btn secondary" id="refreshButton">Actualizar</button><button class="btn secondary" id="logoutButton">Cerrar sesión</button></div></div>
+ <nav id="nav" class="nav" aria-label="Secciones del portal"></nav>
+ <div id="message" role="status" aria-live="polite"></div>
+ <section id="content" aria-live="polite"></section>
+</section>
+</main>
+<footer class="foot">PeraCo · Portal de operación</footer>
+<script>
+'use strict';
+const URL_BASE='https://vhoyfnjbkytfedtzxhji.supabase.co';
+const PUBLIC_KEY='sb_publishable_wj9o3Ed0iwHq5MU3rl0zMw_1aKLdwv2';
+const $=id=>document.getElementById(id);
+const labels={admin:'Administración',supplier:'Proveedor',driver:'Repartidor',restaurant:'Restaurante',
+ draft:'Borrador',awaiting_customer:'Por confirmar',confirmed:'Confirmado',processing:'En gestión',preparing:'En preparación',
+ dispatched:'Despachado',delivered:'Entregado',cancelled:'Cancelado',pending:'Pendiente',accepted:'Aceptado',rejected:'Rechazado',
+ packing:'Empacando',ready:'Listo',assigned:'Asignado',collecting:'Recogiendo',collected:'Recogido',
+ available:'Disponible',offline:'No disponible',busy:'Ocupado',in_progress:'En gestión',resolved:'Resuelta',dismissed:'Descartada',
+ completed:'Procesado',failed:'Fallido',discarded:'Descartado',send_unconfirmed:'Envío incierto'};
+const s={token:null,uid:null,profile:null,tab:null,epoch:0,render:0,busy:false,orders:[],logistics:null,detail:null,orderFilter:'',statusFilter:'',expiration:null};
+const tx=(x)=>x===null||x===undefined||x===''?'—':String(x);
+const money=x=>x===null||x===undefined||!Number.isFinite(Number(x))?'—':new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(x));
+const date=x=>x&&Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('es-CO',{timeZone:'America/Bogota'}):'—';
+const quantity=x=>x===null||x===undefined?'—':Number.isFinite(Number(x))?Number(x).toLocaleString('es-CO',{maximumFractionDigits:6}):tx(x);
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=tx(text);return n}
+function append(n,...kids){for(const k of kids)if(k!==null&&k!==undefined)n.append(k);return n}
+function btn(text,fn,cls=''){const b=el('button','btn '+cls,text);b.type='button';b.addEventListener('click',fn);return b}
+function msg(text,error=false,login=false){const dest=$(login?'loginMessage':'message');dest.replaceChildren();if(text)dest.append(el('div','notice'+(error?' error':''),text))}
+function card(title,...children){return append(el('article','card'),el('h2','',title),...children)}
+function empty(text){return el('div','empty',text)}
+function pill(status){const bad=['cancelled','rejected','failed','send_unconfirmed','discarded','dismissed'].includes(status),wait=['pending','processing','preparing','collecting','packing','awaiting_customer','busy','in_progress'].includes(status);return el('span','pill'+(bad?' bad':wait?' wait':''),labels[status]||status||'Sin estado')}
+function metric(title,value,warn=false){return append(el('div','metric'+(warn?' warn':'')),el('div','small',title),el('strong','',value))}
+function table(heads,rows){const t=el('table','table'),head=t.createTHead().insertRow(),body=t.createTBody();for(const h of heads)head.append(el('th','',h));for(const row of rows){const tr=body.insertRow();for(const val of row){const td=tr.insertCell();if(val instanceof Node)td.append(val);else td.textContent=tx(val)}}return append(el('div','tablebox'),t)}
+function select(options,value){const x=el('select');for(const [id,name] of options){const opt=el('option','',name);opt.value=id;x.append(opt)}x.value=value??options[0]?.[0]??'';return x}
+function field(label,node){return append(el('label','field'),el('span','',label),node)}
+function isCurrent(epoch,render){return s.epoch===epoch&&(render===undefined||s.render===render)}
+function clientError(data,status){const m=data?.msg??data?.message??data?.error_description??data?.error;return typeof m==='string'?m.slice(0,260):'Solicitud rechazada ('+status+').'}
+async function request(path,{method='GET',body,authenticated=true,epoch=s.epoch}={}){
+ const token=s.token;
+ if(authenticated&&!token)throw new Error('Inicia sesión nuevamente.');
+ const h={'apikey':PUBLIC_KEY,'Accept':'application/json'};if(authenticated)h.Authorization='Bearer '+token;if(body!==undefined)h['Content-Type']='application/json';
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ let response,data;
+ try{response=await fetch(URL_BASE+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:controller.signal});const text=await response.text();try{data=text?JSON.parse(text):null}catch{data=null}}
+ catch{throw new Error('No fue posible confirmar la solicitud. Actualiza antes de repetir una operación.')}
+ finally{clearTimeout(timer)}
+ if(!isCurrent(epoch))throw new Error('La sesión cambió.');
+ if(authenticated&&response.status===401){resetSession('Sesión vencida. Ingresa de nuevo.');throw new Error('Sesión vencida.')}
+ if(!response.ok)throw new Error(clientError(data,response.status));
+ if(data===null&&method!=='DELETE')return null;
+ return data;
+}
+const rpc=(name,body={})=>request('/rest/v1/rpc/'+name,{method:'POST',body});
+function arr(x){if(!Array.isArray(x))throw new Error('Respuesta de datos no válida.');return x}
+function result(x){if(!x||typeof x!=='object'||x.ok!==true)throw new Error(x?.reason==='no_driver_available'?'No hay repartidores disponibles.':tx(x?.error||x?.reason||'La operación no se confirmó.'));return x}
+function resetSession(message=''){clearTimeout(s.expiration);s.expiration=null;s.epoch++;s.render++;s.token=null;s.uid=null;s.profile=null;s.tab=null;s.busy=false;s.orders=[];s.logistics=null;s.detail=null;s.orderFilter='';s.statusFilter='';$('content').replaceChildren();$('nav').replaceChildren();$('message').replaceChildren();$('identity').textContent='';$('application').hidden=true;$('login').hidden=false;$('password').value='';$('loginButton').disabled=false;$('refreshButton').disabled=false;msg(message,false,true)}
+async function getProfile(){const rows=arr(await request('/rest/v1/user_profiles?select=id,full_name,role,active&id=eq.'+encodeURIComponent(s.uid)));if(rows.length!==1||rows[0].id!==s.uid||rows[0].active!==true||!['admin','supplier','driver','restaurant'].includes(rows[0].role))throw new Error('Tu perfil no está autorizado o activo. Contacta a PeraCo.');return rows[0]}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('loginButton').disabled=true;msg('Verificando cuenta…',false,true);
+ const epoch=++s.epoch;
+ try{
+  const data=await request('/auth/v1/token?grant_type=password',{method:'POST',authenticated:false,epoch,body:{email:$('email').value.trim(),password:$('password').value}});
+  if(!data?.access_token||!data?.user?.id)throw new Error('Inicio de sesión no confirmado.');
+  s.token=data.access_token;s.uid=data.user.id;s.profile=await getProfile();
+  if(!isCurrent(epoch))return;
+  $('password').value='';$('login').hidden=true;$('application').hidden=false;$('roleTitle').textContent=labels[s.profile.role];$('identity').textContent=s.profile.full_name;
+  const ttl=Number(data.expires_in);if(Number.isFinite(ttl)&&ttl>0)s.expiration=setTimeout(()=>{if(isCurrent(epoch))resetSession('Sesión vencida. Ingresa nuevamente.')},Math.min(ttl*1000,2147483647));
+  setupNav();await render();
+ }catch(error){if(isCurrent(epoch)){resetSession();msg(error.message||'Error al iniciar sesión.',true,true)}}
+ finally{$('password').value='';$('loginButton').disabled=false}
+});
+$('logoutButton').addEventListener('click',async()=>{const token=s.token;resetSession('Sesión cerrada.');if(token)try{await fetch(URL_BASE+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:PUBLIC_KEY,Authorization:'Bearer '+token},cache:'no-store'})}catch{}});
+const tabs={admin:[['orders','Pedidos'],['logistics','Logística'],['whatsapp','WhatsApp'],['alerts','Alertas']],supplier:[['supplierOrders','Mis pedidos'],['inventory','Inventario']],driver:[['driver','Mi entrega']],restaurant:[['restaurant','Mi cuenta']]};
+function setupNav(){const n=$('nav');n.replaceChildren();const options=tabs[s.profile.role];s.tab=options[0][0];for(const [key,name] of options){const b=el('button','',name);b.type='button';b.dataset.tab=key;b.addEventListener('click',()=>{if(!s.busy){s.tab=key;s.detail=null;render()}});n.append(b)}updateNav()}
+function updateNav(){for(const b of $('nav').children){if(b.dataset.tab===s.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.disabled=s.busy}}
+$('refreshButton').addEventListener('click',()=>{if(!s.busy)render()});
+async function render(){if(!s.token||!s.profile)return;const epoch=s.epoch,rev=++s.render,tab=s.tab;updateNav();$('content').replaceChildren(empty('Consultando información…'));msg('');try{
+ const current=await getProfile();if(!isCurrent(epoch,rev))return;if(current.role!==s.profile.role){resetSession('Tu perfil cambió. Ingresa nuevamente.');return}
+ let view;
+ if(tab==='orders')view=await adminOrders(epoch,rev);
+ else if(tab==='logistics')view=await adminLogistics();
+ else if(tab==='whatsapp')view=await adminWhatsApp();
+ else if(tab==='alerts')view=await adminAlerts();
+ else if(tab==='supplierOrders')view=await supplierOrders();
+ else if(tab==='inventory')view=await inventory();
+ else if(tab==='driver')view=await driver();
+ else view=card('Acceso de restaurante',el('p','','Tu cuenta está registrada. Las funciones del panel comercial se habilitarán cuando PeraCo active el acceso correspondiente.'),el('p','muted','Puedes seguir comprando desde WhatsApp sin suscripción.'),append(el('div','actions'),Object.assign(el('a','btn','Volver al catálogo'),{href:'./index.html'})));
+ if(isCurrent(epoch,rev))$('content').replaceChildren(view);
+ }catch(e){if(isCurrent(epoch,rev)){$('content').replaceChildren(empty('No se pudo cargar esta sección.'));msg(e.message,true)}}}
+function busyButtons(value){s.busy=value;updateNav();$('refreshButton').disabled=value;for(const b of $('content').querySelectorAll('button'))b.disabled=value}
+async function act(question,fn){if(s.busy||!s.token)return;if(!confirm(question))return;const epoch=s.epoch;busyButtons(true);msg('Guardando…');try{result(await fn());if(isCurrent(epoch)){await render();if(isCurrent(epoch))msg('Operación confirmada.')}}catch(e){if(isCurrent(epoch))msg(e.message,true)}finally{if(isCurrent(epoch))busyButtons(false)}}
+async function adminOrders(epoch,rev){
+ const orders=arr(await rpc('admin_get_orders'));if(!isCurrent(epoch,rev))return empty('Sesión modificada.');
+ s.orders=orders;const root=el('div');
+ const active=orders.filter(o=>['confirmed','processing','preparing','dispatched'].includes(o.status)).length;
+ append(root,append(el('div','grid'),metric('Pedidos recibidos',orders.length),metric('En operación',active),metric('Entregados',orders.filter(o=>o.status==='delivered').length),metric('Cancelados',orders.filter(o=>o.status==='cancelled').length)));
+ const search=el('input');search.placeholder='Buscar código de pedido';search.value=s.orderFilter;search.setAttribute('aria-label','Buscar pedido');
+ const filter=select([['','Todos los estados'],...Array.from(new Set(orders.map(o=>o.status))).map(x=>[x,labels[x]||x])],s.statusFilter);filter.setAttribute('aria-label','Filtrar estado');
+ const list=el('div'),detail=el('div','detail');detail.id='orderDetail';
+ const update=()=>{s.orderFilter=search.value;s.statusFilter=filter.value;const rows=orders.filter(o=>(!filter.value||o.status===filter.value)&&(!search.value||String(o.order_code).toLowerCase().includes(search.value.toLowerCase())));list.replaceChildren(rows.length?table(['Código','Estado','Canal','Total','Fecha',''],rows.map(o=>[o.order_code,pill(o.status),o.source_channel,money(o.total),date(o.created_at),btn('Detalle',()=>openOrder(o.order_code,detail),'secondary small')])):empty('No hay pedidos con este filtro.'))};
+ search.addEventListener('input',update);filter.addEventListener('change',update);update();
+ append(root,card('Pedidos',append(el('div','filter'),search,filter),list),detail);
+ if(s.detail&&orders.some(o=>o.order_code===s.detail))await openOrder(s.detail,detail,false);
+ return root;
+}
+async function openOrder(code,dest,scroll=true){if(s.busy&&scroll)return;const epoch=s.epoch,rev=s.render;s.detail=code;dest.replaceChildren(empty('Consultando pedido…'));try{
+ const d=result(await rpc('admin_panel_order_detail',{p_order_code:code}));if(!isCurrent(epoch,rev)||s.detail!==code)return;
+ const lines=arr(d.items),suppliers=arr(d.suppliers);const c=card('Pedido '+code,append(el('div','row'),pill(d.status),el('strong','',money(d.total))),el('p','','Restaurante: '+tx(d.restaurant)),el('p','small','Dirección: '+tx(d.address)),el('p','small','Notas: '+tx(d.notes)));
+ append(c,el('h3','','Productos'),lines.length?table(['Producto','Cantidad','Venta/unidad','Compra/unidad','Orden interna'],lines.map(i=>[i.product,quantity(i.quantity)+' '+tx(i.unit),money(i.sale_price),money(i.purchase_price),i.supplier_code])):empty('Sin productos'));
+ append(c,el('h3','','Órdenes de proveedores'),suppliers.length?table(['Código interno','Proveedor','Estado'],suppliers.map(i=>[i.internal_code,i.supplier,pill(i.status)])):empty('Sin asignaciones'));
+ if(d.status==='confirmed')append(c,btn('Asignar proveedores',()=>act('¿Asignar proveedores y reservar inventario para '+code+'? Verifica que sea un pedido real.',()=>rpc('admin_asignar_proveedores',{p_order_code:code}))));
+ const activeSuppliers=suppliers.filter(x=>!['rejected','cancelled'].includes(x.status));
+ if(['confirmed','processing','preparing'].includes(d.status)&&activeSuppliers.length&&activeSuppliers.every(x=>x.status==='ready')){
+  const city=el('input');city.value='Fusagasuga';city.maxLength=100;const choose=select([['','Asignación automática']]);
+  const load=btn('Consultar repartidores disponibles',async()=>{try{const log=result(await rpc('admin_get_logistics',{p_limit:100}));if(!isCurrent(epoch,rev)||s.detail!==code)return;const options=[['','Asignación automática'],...arr(log.drivers).filter(x=>x.active&&x.profile_active&&x.availability_status==='available').map(x=>[x.driver_id,tx(x.full_name)+' · '+tx(x.city)])];choose.replaceChildren(...options.map(([id,name])=>{const o=el('option','',name);o.value=id;return o}));}catch(e){if(isCurrent(epoch,rev))msg(e.message,true)}},'secondary small');
+  append(c,el('h3','','Asignación de reparto'),append(el('div','subgrid'),field('Ciudad',city),field('Repartidor',choose)),append(el('div','actions'),load,btn('Asignar repartidor',()=>{const v=city.value.trim();if(!v){msg('Ingresa la ciudad del servicio.',true);return}act('¿Asignar repartidor al pedido '+code+'?',()=>rpc('admin_asignar_repartidor',{p_order_code:code,p_city:v,p_driver_id:choose.value||null}))})));
+ }
+ dest.replaceChildren(c);if(scroll)dest.scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){if(isCurrent(epoch,rev)&&s.detail===code){dest.replaceChildren(empty('No se pudo consultar el pedido.'));msg(e.message,true)}}}
+async function adminLogistics(){
+ const d=result(await rpc('admin_get_logistics',{p_limit:100})),drivers=arr(d.drivers),deliveries=arr(d.deliveries),root=el('div');
+ append(root,append(el('div','grid'),metric('Repartidores disponibles',drivers.filter(x=>x.availability_status==='available'&&x.active&&x.profile_active).length),metric('Entregas activas',deliveries.filter(x=>['assigned','collecting','dispatched'].includes(x.status)).length),metric('Por verificar',deliveries.filter(x=>x.status==='dispatched'&&x.reported_at).length)));
+ append(root,card('Repartidores',drivers.length?table(['Código','Nombre','Ciudad','Vehículo','Estado'],drivers.map(x=>[x.driver_code,x.driver_name||x.full_name,x.city,x.vehicle_type,pill(x.availability_status)])):empty('Aún no hay repartidores habilitados.')));
+ const sec=card('Entregas y verificación');
+ for(const x of deliveries){const c=append(el('div','line'),append(el('div','row'),el('strong','',tx(x.delivery_code)+' · '+tx(x.order_code)),pill(x.status)),el('p','','Repartidor: '+tx(x.driver_name||x.driver_code)),el('p','small','Dirección: '+tx(x.delivery_address)),el('p','small','Recogidas pendientes: '+tx(x.pending_pickups)+' de '+tx(x.total_pickups)),el('p','small','Reporte: '+date(x.reported_at)));
+ if(x.status==='dispatched'&&x.reported_at){
+ const method=select([['whatsapp_customer','Confirmación por WhatsApp del cliente'],['phone_customer','Llamada con el cliente'],['signed_receipt','Comprobante firmado']]);
+ const ref=el('input');ref.maxLength=250;ref.placeholder='Referencia de la confirmación real';
+ append(c,field('Método de verificación',method),field('Referencia (máx. 250 caracteres)',ref),btn('Confirmar entrega',()=>{const v=ref.value.trim();if(!v){msg('Primero registra una referencia real de verificación.',true);return}act('¿Confirmas que verificaste la recepción real de '+x.delivery_code+'? Esto cerrará el pedido y consumirá las reservas.',()=>rpc('admin_confirmar_entrega',{p_delivery_code:x.delivery_code,p_method:method.value,p_reference:v}))}));
+ }sec.append(c)}if(!deliveries.length)sec.append(empty('Sin entregas registradas.'));append(root,sec);return root}
+async function adminWhatsApp(){const d=result(await rpc('admin_panel_whatsapp_health'));const r=el('div');append(r,append(el('div','grid'),metric('Pendientes',d.pending),metric('Procesando',d.processing),metric('Envíos registrados · 24 h',d.sent_24h),metric('Incidencias',d.incident_count,Number(d.incident_count)>0),metric('Contactos afectados',d.affected_contacts),metric('Cierres administrativos · 24 h',d.resolved_24h)));const issues=arr(d.incidents);append(r,card('Incidencias de la cola',el('p','muted','Supervisión al actualizar la vista. Los envíos inciertos requieren revisión; no se reenvían automáticamente.'),issues.length?table(['Contacto','Mensaje','Estado','Motivo','Fecha','Intentos'],issues.map(x=>[x.contact_ref,x.message_ref,pill(x.status),x.reason,date(x.created_at),tx(x.attempts)+' / '+tx(x.send_attempts)])):empty('No se detectan incidencias con los criterios de esta vista.')));return r}
+async function adminAlerts(){const data=result(await request('/functions/v1/administrar-alertas',{method:'POST',body:{accion:'listar',estado:'todos'}})),items=arr(data.alertas),r=card('Alertas administrativas');if(!items.length)return append(r,empty('Sin alertas.'));
+ for(const x of items){const c=append(el('div','line'),append(el('div','row'),el('strong','',x.title),pill(x.status)),el('p','',x.message),el('p','small',tx(x.priority)+' · '+date(x.created_at)),el('p','small',x.resolution_notes));const actions=el('div','actions');const states=x.status==='pending'?[['Iniciar gestión','in_progress'],['Descartar','dismissed']]:x.status==='in_progress'?[['Resolver','resolved'],['Descartar','dismissed']]:[];
+ for(const [label,status] of states)actions.append(btn(label,()=>{let notas=null;if(['resolved','dismissed'].includes(status)){const v=prompt('Motivo del cierre (máximo 2000 caracteres):');if(v===null)return;notas=v.trim();if(!notas||notas.length>2000){msg('Escribe una justificación válida.',true);return}}act('¿Confirmar cambio de alerta?',()=>request('/functions/v1/administrar-alertas',{method:'POST',body:{accion:'gestionar',alert_id:x.id,nuevo_estado:status,notas}}))},status==='dismissed'?'danger small':'small'));c.append(actions);r.append(c)}return r}
+async function supplierOrders(){
+ const [orders,items]=await Promise.all([request('/rest/v1/supplier_orders?select=id,internal_code,status,created_at&order=created_at.desc'),rpc('supplier_get_order_items')]);const root=el('div'),os=arr(orders),lineItems=arr(items);append(root,append(el('div','grid'),metric('Pendientes',os.filter(o=>o.status==='pending').length),metric('En preparación',os.filter(o=>['accepted','packing'].includes(o.status)).length),metric('Listos para recoger',os.filter(o=>o.status==='ready').length)));
+ const transitions={pending:[['Aceptar','accepted'],['Rechazar','rejected']],accepted:[['Empezar empaque','packing']],packing:[['Marcar listo','ready']]};
+ for(const o of os){const rows=lineItems.filter(i=>i.supplier_order_id===o.id);const c=card(o.internal_code,append(el('div','row'),pill(o.status),el('span','small',date(o.created_at))),rows.length?table(['Producto','Cantidad','Compra/unidad','Subtotal'],rows.map(i=>[i.product_name,quantity(i.quantity)+' '+tx(i.unit),money(i.purchase_unit_price),money(i.subtotal)])):empty('Sin productos disponibles.'),el('p','accent','Valor de compra: '+money(rows.reduce((a,b)=>a+Number(b.subtotal||0),0))));const actions=el('div','actions');
+ for(const [label,status] of transitions[o.status]||[])actions.append(btn(label,()=>act('¿'+label+' la orden '+o.internal_code+'?',()=>rpc('supplier_update_order_status',{p_supplier_order_id:o.id,p_new_status:status})),status==='rejected'?'danger':''));c.append(actions);root.append(c)}
+ if(!os.length)root.append(empty('No tienes órdenes asignadas.'));return root;
+}
+async function inventory(){const d=arr(await rpc('supplier_panel_inventory')),r=card('Inventario disponible',el('p','muted','Actualiza únicamente las existencias libres para venta, descontando las reservas vigentes. Las cantidades se verifican antes de guardar.'));
+ if(!d.length)return append(r,empty('No tienes productos asignados.'));
+ for(const x of d){const v=el('input');v.type='number';v.min='0';v.max='999999999.999';v.step='0.001';v.value=String(x.available_quantity??'');v.setAttribute('aria-label','Existencias libres de '+x.product_name);
+ const save=btn('Guardar',()=>{const n=Number(v.value);if(!v.value.trim()||!Number.isFinite(n)||n<0||n>=1000000000||!v.checkValidity()){msg('Ingresa una cantidad válida con hasta tres decimales.',true);return}act('¿Actualizar existencias libres de '+x.product_name+' a '+quantity(n)+'?',()=>rpc('supplier_panel_set_stock',{p_inventory_id:x.inventory_id,p_expected_quantity:x.available_quantity,p_new_quantity:n}))},'small');
+ append(r,append(el('div','line'),append(el('div','row'),el('strong','',x.product_name),el('span','small','Precio de compra: '+money(x.purchase_price))),el('p','small','Existencias actuales: '+quantity(x.available_quantity)),append(el('div','filter'),v,save)))}return r}
+async function driver(){const d=result(await rpc('driver_get_logistics')),a=d.active_delivery,root=el('div');const actions=el('div','actions');if(!a&&d.availability_status!=='busy'){for(const [name,status] of [['Disponible','available'],['No disponible','offline']]){const b=btn(name,()=>act('¿Cambiar disponibilidad a '+name.toLowerCase()+'?',()=>rpc('driver_set_availability',{p_status:status})),status===d.availability_status?'secondary':'');actions.append(b)}}append(root,card('Disponibilidad',append(el('div','row'),el('strong','',d.driver_code),pill(d.availability_status)),actions));
+ if(!a)return append(root,empty('No tienes una entrega activa.'));
+ const c=card('Entrega '+tx(a.delivery_code),pill(a.status),el('p','','Ciudad: '+tx(a.service_city)));const pickups=arr(a.pickups);for(const p of pickups){const block=append(el('div','line'),append(el('div','row'),el('strong','',p.pickup_code),pill(p.status)));if(p.pickup_address)block.append(el('p','','Recoger en: '+p.pickup_address));
+ const items=arr(p.items);if(items.length)block.append(table(['Producto','Cantidad'],items.map(i=>[i.product,quantity(i.requested_quantity??i.quantity)+' '+tx(i.requested_unit??i.unit)])));
+ if(p.status==='pending'&&['assigned','collecting'].includes(a.status))block.append(btn('Confirmar recogida',()=>act('¿Recogiste físicamente todos los productos de '+p.pickup_code+'?',()=>rpc('driver_registrar_movimiento',{p_action:'collect',p_code:p.pickup_code}))));c.append(block)}
+ if(a.delivery_address)c.append(el('p','','Entregar en: '+a.delivery_address));
+ if(['assigned','collecting'].includes(a.status)&&pickups.length&&pickups.every(p=>p.status==='collected'))c.append(btn('Iniciar despacho',()=>act('¿Iniciar despacho de '+a.delivery_code+'?',()=>rpc('driver_registrar_movimiento',{p_action:'dispatch',p_code:a.delivery_code}))));
+ if(a.status==='dispatched'&&!a.reported_at)c.append(btn('Reportar entrega realizada',()=>act('¿Entregaste físicamente los productos al cliente?',()=>rpc('driver_reportar_entrega',{p_delivery_code:a.delivery_code}))));
+ if(a.pending_verification||a.reported_at)c.append(el('div','notice','Entrega reportada. PeraCo debe confirmar la recepción del cliente.'));append(root,c);return root}
+</script>
+</body>
+</html>
