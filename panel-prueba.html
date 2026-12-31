@@ -15,6 +15,9 @@
 .order-summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none;padding:5px 0}.order-summary::-webkit-details-marker{display:none}.order-info{display:flex;flex-direction:column;flex:1;min-width:120px}.order-total{font-variant-numeric:tabular-nums}.order-summary:after{content:'▸';font-size:16px;color:var(--green)}details[open]>.order-summary:after{content:'▾'}details.card{padding:14px}details[open]>.order-summary{margin-bottom:12px}
 
 .access-choices{display:grid;gap:12px;margin-top:23px}.access-choices .btn{min-height:50px;text-align:center}.access-choice{border:1px solid var(--line);border-radius:12px;padding:15px;background:#f6f9f5;text-align:left;display:flex;gap:13px;align-items:center;color:var(--ink)}.access-choice:hover{border-color:var(--green);background:#edf5ed}.access-choice .symbol{font-size:26px;line-height:1;flex:none}.access-choice strong{display:block;font-size:15px}.access-choice .small{font-weight:400}.registration{margin-top:18px}.registration .btn{margin-top:12px}.registration .field{margin:13px 0}.registration-status{display:grid;gap:12px;margin-top:20px}.registration-status .btn{width:100%}.checkline{display:flex;align-items:flex-start;gap:9px;margin:10px 0;font-weight:normal;color:var(--muted);line-height:1.45}.checkline input{width:17px;flex:none;margin-top:3px}.login .access-caption{margin-top:14px}.login .access-caption button{width:auto;min-height:0;padding:9px 0;background:none;color:var(--green);border:0}.login .access-caption button:hover{text-decoration:underline}
+
+.catalog-summary{cursor:pointer;font-size:20px;font-weight:720;line-height:1.35;color:var(--deep);padding:3px 0}.catalog-create[open]>.catalog-summary{margin-bottom:12px}.catalog-form .subgrid{gap:8px 14px}.catalog-form .field{margin:5px 0}.catalog-form .btn{margin-top:12px}.catalog-product{display:flex;flex-direction:column;gap:3px;min-width:110px}.catalog-table .table{min-width:780px}.catalog-table .table td{vertical-align:middle}.catalog-amount{min-width:110px;font-variant-numeric:tabular-nums}.catalog-cell-edit{display:flex;flex-direction:column;gap:6px;min-width:130px}.catalog-cell-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;min-width:132px}.catalog-cell-edit .btn{align-self:flex-start}.catalog-table .btn{white-space:nowrap}.catalog-summary:focus-visible{outline:3px solid #76b88a;outline-offset:3px}@media(max-width:650px){.catalog-form .subgrid{grid-template-columns:minmax(0,1fr)}.catalog-table .table{min-width:740px}.catalog-summary{font-size:18px}.catalog-form .btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -91,7 +94,7 @@ const labels={admin:'Administración',supplier:'Proveedor',driver:'Repartidor',r
  packing:'Empacando',ready:'Listo',assigned:'Asignado',collecting:'Recogiendo',collected:'Recogido',
  available:'Disponible',offline:'No disponible',busy:'Ocupado',in_progress:'En gestión',resolved:'Resuelta',dismissed:'Descartada',
  completed:'Procesado',failed:'Fallido',discarded:'Descartado',send_unconfirmed:'Envío incierto'};
-const s={token:null,uid:null,profile:null,tab:null,epoch:0,render:0,busy:false,orders:[],logistics:null,detail:null,orderFilter:'',statusFilter:'',expiration:null,loginPhone:null,loginBusy:false,otpRetryAt:0,otpTimer:null,loginMode:'home',registering:false};
+const s={token:null,uid:null,profile:null,tab:null,epoch:0,render:0,busy:false,orders:[],logistics:null,detail:null,orderFilter:'',statusFilter:'',expiration:null,loginPhone:null,loginBusy:false,otpRetryAt:0,otpTimer:null,loginMode:'home',registering:false,catalogUI:freshCatalogUI()};
 const tx=(x)=>x===null||x===undefined||x===''?'—':String(x);
 const money=x=>x===null||x===undefined||!Number.isFinite(Number(x))?'—':new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(x));
 const date=x=>x&&Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('es-CO',{timeZone:'America/Bogota'}):'—';
@@ -189,7 +192,7 @@ function showCodeStep(phone){
  $('verifyButton').textContent=s.registering?'Verificar y continuar':'Ingresar al panel';$('stepCode').classList.add('current');updateOtpControls();$('otpCode').focus();
 }
 function resetSession(message=''){
- clearTimeout(s.expiration);s.expiration=null;s.epoch++;s.render++;s.token=null;s.uid=null;s.profile=null;s.tab=null;s.busy=false;s.loginBusy=false;s.orders=[];s.logistics=null;s.detail=null;s.orderFilter='';s.statusFilter='';
+ clearTimeout(s.expiration);s.expiration=null;s.epoch++;s.render++;s.token=null;s.uid=null;s.profile=null;s.tab=null;s.busy=false;s.loginBusy=false;s.orders=[];s.logistics=null;s.detail=null;s.orderFilter='';s.statusFilter='';s.catalogUI=freshCatalogUI();
  $('content').replaceChildren();$('nav').replaceChildren();$('message').replaceChildren();$('identity').textContent='';$('roleTitle').textContent='';$('application').hidden=true;$('login').hidden=false;$('phoneNumber').value='';showHome();$('refreshButton').disabled=false;msg(message,false,true);
 }
 async function lookupProfile(){
@@ -320,7 +323,7 @@ $('otpForm').addEventListener('submit',async e=>{
  finally{if(isCurrent(epoch)){s.loginBusy=false;updateOtpControls()}}
 });
 $('logoutButton').addEventListener('click',async()=>{const token=s.token;resetSession('Sesión cerrada.');if(token)try{await fetch(URL_BASE+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:PUBLIC_KEY,Authorization:'Bearer '+token},cache:'no-store'})}catch{}});
-const tabs={admin:[['orders','Pedidos'],['logistics','Logística'],['whatsapp','WhatsApp'],['alerts','Alertas'],['access','Accesos'],['registrations','Registros'],['restaurants','Restaurantes']],supplier:[['supplierOrders','Mis pedidos'],['inventory','Inventario']],driver:[['driver','Mi entrega']],restaurant:[['restaurant','Mi cuenta'],['restaurantOrders','Mis pedidos']]};
+const tabs={admin:[['orders','Pedidos'],['logistics','Logística'],['whatsapp','WhatsApp'],['alerts','Alertas'],['access','Accesos'],['registrations','Registros'],['restaurants','Restaurantes'],['adminCatalog','Catálogo'],['adminInventory','Inventario']],supplier:[['supplierOrders','Mis pedidos'],['inventory','Inventario']],driver:[['driver','Mi entrega']],restaurant:[['restaurant','Mi cuenta'],['restaurantOrders','Mis pedidos']]};
 function setupNav(){const n=$('nav');n.replaceChildren();const options=tabs[s.profile.role];s.tab=options[0][0];for(const [key,name] of options){const b=el('button','',name);b.type='button';b.dataset.tab=key;b.addEventListener('click',()=>{if(!s.busy){s.tab=key;s.detail=null;render()}});n.append(b)}updateNav()}
 function updateNav(){for(const b of $('nav').children){if(b.dataset.tab===s.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.disabled=s.busy}}
 $('refreshButton').addEventListener('click',()=>{if(!s.busy)render()});
@@ -337,10 +340,12 @@ async function render(){if(!s.token||!s.profile)return;const epoch=s.epoch,rev=+
  else if(tab==='inventory')view=await inventory();
  else if(tab==='driver')view=await driver();
  else if(tab==='restaurants')view=await adminRestaurantAccess(epoch,rev);
+ else if(tab==='adminCatalog')view=await adminCatalog(epoch,rev);
+ else if(tab==='adminInventory')view=await adminInventory(epoch,rev);
  else if(tab==='restaurantOrders')view=await restaurantOrders();
  else view=await restaurantAccount();
- if(isCurrent(epoch,rev))$('content').replaceChildren(view);
- }catch(e){if(isCurrent(epoch,rev)){$('content').replaceChildren(empty('No se pudo cargar esta sección.'));msg(e.message,true)}}}
+ if(isCurrent(epoch,rev)){$('content').replaceChildren(view);return true}return false;
+ }catch(e){if(isCurrent(epoch,rev)){$('content').replaceChildren(empty('No se pudo cargar esta sección.'));msg(e.message,true)}return false}}
 function busyButtons(value){s.busy=value;updateNav();$('refreshButton').disabled=value;for(const b of $('content').querySelectorAll('button')){if(value){b.dataset.wasDisabled=b.disabled?'1':'0';b.disabled=true}else if(b.dataset.wasDisabled!==undefined){b.disabled=b.dataset.wasDisabled==='1';delete b.dataset.wasDisabled}}}
 async function act(question,fn){if(s.busy||!s.token)return;if(!confirm(question))return;const epoch=s.epoch;busyButtons(true);msg('Guardando…');try{result(await fn());if(isCurrent(epoch)){await render();if(isCurrent(epoch))msg('Operación confirmada.')}}catch(e){if(isCurrent(epoch))msg(e.message,true)}finally{if(isCurrent(epoch))busyButtons(false)}}
 async function adminOrders(epoch,rev){
@@ -426,6 +431,176 @@ async function adminRegistrations(){
   section.append(c);
  }
  return append(root,section);
+}
+
+// Catálogo e inventario: operaciones exclusivamente administrativas.
+function freshCatalogUI(){return {search:'',category:'',status:'',supplierId:'',inventorySearch:'',linkProduct:''}}
+const catalogMoney=x=>x===null||x===undefined||!Number.isFinite(Number(x))?'Sin precio':new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(x));
+const catalogText=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function catalogSearchInput(placeholder,value){const x=el('input');x.type='search';x.placeholder=placeholder;x.value=value;x.setAttribute('aria-label',placeholder);return x}
+function catalogAmount(value,decimals,min,label){
+ const x=el('input','catalog-amount');x.type='number';x.inputMode='decimal';
+ x.min=String(min);x.max=decimals===3?'999999999.999':'9999999999.99';
+ x.step=decimals===3?'0.001':'0.01';x.required=true;x.value=value===null||value===undefined?'':String(value);
+ x.setAttribute('aria-label',label);return x;
+}
+function readCatalogAmount(x,decimals,min){
+ const raw=x.value.trim(),n=Number(raw);
+ if(!new RegExp('^\\d+(?:\\.\\d{1,'+decimals+'})?$').test(raw)||!Number.isFinite(n)||n<min||n>=Number(x.max)+Number(x.step)||!x.checkValidity())return null;
+ return n;
+}
+function catalogStatus(active){return el('span','pill'+(active?'':' wait'),active?'Activo':'Inactivo')}
+function catalogSubmit(label){const b=el('button','btn',label);b.type='submit';return b}
+function catalogLabelInput(label,placeholder,max){
+ const x=el('input');x.type='text';x.placeholder=placeholder;x.required=true;x.maxLength=max;x.autocomplete='off';x.setAttribute('aria-label',label);return x;
+}
+function catalogRequiredSelect(options,label,value=''){
+ const x=select([['','Seleccionar'],...options],value);x.required=true;x.setAttribute('aria-label',label);return x;
+}
+async function catalogWrite(question,fn,success){
+ if(s.busy||!s.token||s.profile?.role!=='admin')return;
+ if(!confirm(question))return;
+ const epoch=s.epoch;
+ const controls=Array.from($('content').querySelectorAll('input,select')).map(x=>[x,x.disabled]);
+ busyButtons(true);controls.forEach(([x])=>x.disabled=true);msg('Guardando…');
+ try{
+  result(await fn());
+  if(!isCurrent(epoch))return;
+  const refreshed=await render();
+  if(isCurrent(epoch)){
+   if(refreshed)msg(success);
+   else msg('El cambio fue confirmado, pero no se pudo recargar la sección. Pulsa Actualizar antes de continuar.',true);
+  }
+ }catch(e){if(isCurrent(epoch))msg(e.message,true)}
+ finally{if(isCurrent(epoch)){controls.forEach(([x,disabled])=>{x.disabled=disabled});busyButtons(false)}}
+}
+function gotoCatalogInventory(productId){
+ if(s.busy||s.profile?.role!=='admin')return;
+ s.catalogUI.linkProduct=productId;s.catalogUI.inventorySearch='';s.tab='adminInventory';render();
+}
+function catalogCreateForm(categories,units){
+ const section=el('details','card catalog-create'),summary=el('summary','catalog-summary','Crear producto');
+ section.append(summary);
+ if(!categories.length||!units.length)return append(section,empty('Primero deben existir categorías y unidades comerciales configuradas.'));
+ const form=el('form','catalog-form');
+ const sku=catalogLabelInput('Código SKU','Ej. PAPA-CRIOLLA',64);sku.minLength=2;sku.autocapitalize='characters';sku.spellcheck=false;
+ const name=catalogLabelInput('Nombre del producto','Ej. Papa criolla',150);name.minLength=2;
+ const cat=catalogRequiredSelect(categories.map(c=>[c.id,c.name]),'Categoría');
+ const unit=catalogRequiredSelect(units.map(u=>[u,u]),'Unidad de venta');
+ const price=catalogAmount(null,2,0.01,'Precio de venta en COP');
+ append(form,append(el('div','subgrid'),field('Código SKU',sku),field('Nombre del producto',name),field('Categoría',cat),field('Unidad de venta',unit),field('Precio de venta (COP por unidad)',price)),
+  el('p','small','Usa una unidad comercial existente. Escribe los valores sin separadores de miles. El producto se creará inactivo hasta preparar su inventario.'),
+  catalogSubmit('Crear producto inactivo'));
+ form.addEventListener('submit',e=>{
+  e.preventDefault();if(s.busy)return;
+  const code=sku.value.trim().toUpperCase(),title=name.value.trim(),amount=readCatalogAmount(price,2,0.01);
+  if(!/^[A-Z0-9][A-Z0-9_-]{1,63}$/.test(code)||title.length<2||!categories.some(c=>c.id===cat.value)||!units.includes(unit.value)||amount===null){msg('Completa los datos. SKU: 2 a 64 caracteres, letras, números, guion o guion bajo; precio mayor que cero con hasta dos decimales.',true);return}
+  catalogWrite('¿Crear '+title+' ('+code+') con precio de '+catalogMoney(amount)+' por '+unit.value+'? Se guardará inactivo.',()=>rpc('admin_catalog_create_product',{p_sku:code,p_name:title,p_category_id:cat.value,p_unit:unit.value,p_price:amount}),'Producto creado. Vincula sus existencias en Inventario y luego actívalo en Catálogo.');
+ });
+ return append(section,form);
+}
+async function adminCatalog(epoch,rev){
+ if(s.profile?.role!=='admin')throw new Error('Acceso administrativo requerido.');
+ const d=result(await rpc('admin_catalog_overview'));
+ if(!isCurrent(epoch,rev))return empty('Sesión modificada.');
+ const products=arr(d.products),categories=arr(d.categories),units=[...new Set(products.map(p=>p.unit).filter(u=>typeof u==='string'&&u.length))].sort((a,b)=>a.localeCompare(b,'es'));
+ const categoryNames=new Map(categories.map(c=>[c.id,c.name]));
+ const root=el('div');
+ append(root,append(el('div','grid'),metric('Productos',products.length),metric('Activos',products.filter(p=>p.active===true).length),metric('Inactivos',products.filter(p=>p.active!==true).length)));
+ root.append(catalogCreateForm(categories,units));
+ const search=catalogSearchInput('Buscar producto o SKU',s.catalogUI.search);
+ const category=select([['','Todas las categorías'],...categories.map(c=>[c.id,c.name])],s.catalogUI.category);category.setAttribute('aria-label','Filtrar por categoría');if(!category.value)category.value='';
+ const status=select([['','Todos los estados'],['active','Activos'],['inactive','Inactivos']],s.catalogUI.status);status.setAttribute('aria-label','Filtrar por estado');
+ const listing=el('div'),count=el('p','small');
+ function draw(){
+  s.catalogUI.search=search.value;s.catalogUI.category=category.value;s.catalogUI.status=status.value;
+  const q=catalogText(search.value.trim());
+  const selected=products.filter(p=>(!category.value||p.category_id===category.value)&&(!status.value||(status.value==='active'?p.active===true:p.active!==true))&&(!q||[p.name,p.sku,categoryNames.get(p.category_id)].some(x=>catalogText(x).includes(q))));
+  count.textContent=selected.length+' de '+products.length+' productos';
+  listing.replaceChildren();
+  if(!selected.length){listing.append(empty('No se encontraron productos.'));return}
+  const rows=selected.map(p=>{
+   const price=catalogAmount(p.sell_price,2,0.01,'Precio de venta de '+p.name);
+   const save=btn('Guardar precio',()=>{
+    const value=readCatalogAmount(price,2,0.01);
+    if(value===null){msg('Ingresa un precio mayor que cero con hasta dos decimales.',true);price.focus();return}
+    if(p.sell_price!==null&&p.sell_price!==undefined&&Number(p.sell_price)===value){msg('El precio no ha cambiado.');return}
+    catalogWrite('¿Cambiar el precio de '+p.name+' de '+catalogMoney(p.sell_price)+' a '+catalogMoney(value)+' por '+p.unit+'? Los pedidos anteriores conservan sus precios.',()=>rpc('admin_catalog_set_price',{p_product_id:p.id,p_expected_price:p.sell_price??null,p_new_price:value}),'Precio actualizado.');
+   },'small');
+   const controls=append(el('div','catalog-cell-edit'),price,save);
+   const actions=append(el('div','catalog-cell-actions'),btn('Ver inventario',()=>gotoCatalogInventory(p.id),'secondary small'));
+   if(p.active!==true)actions.append(btn('Activar venta',()=>catalogWrite('¿Activar la venta de '+p.name+'? El sistema verificará el precio y las existencias de un proveedor activo.',()=>rpc('admin_catalog_activate_product',{p_product_id:p.id}),'Producto activado para la venta.'),'small'));
+   return [append(el('div','catalog-product'),el('strong','',p.name),el('span','small',p.sku)),categoryNames.get(p.category_id)||'—',p.unit,catalogStatus(p.active===true),controls,actions];
+  });
+  const tbl=table(['Producto / SKU','Categoría','Unidad','Estado','Precio de venta (COP)','Acciones'],rows);tbl.classList.add('catalog-table');listing.append(tbl);
+ }
+ search.addEventListener('input',()=>{if(!s.busy)draw()});category.addEventListener('change',()=>{if(!s.busy)draw()});status.addEventListener('change',()=>{if(!s.busy)draw()});draw();
+ return append(root,card('Catálogo de productos',el('p','small','Los cambios de precio se aplican a nuevas compras; no reescriben pedidos anteriores.'),append(el('div','filter'),search,category,status),count,listing));
+}
+function catalogLinkForm(products,linked,supplier){
+ const section=card('Vincular producto al proveedor');
+ if(supplier.active!==true)return append(section,el('p','muted','El proveedor está inactivo. No se permite modificar sus existencias.'));
+ const linkedIds=new Set(linked.map(i=>i.product_id));
+ const available=products.filter(p=>!linkedIds.has(p.id));
+ if(!available.length)return append(section,empty('Todos los productos están vinculados a este proveedor.'));
+ const chosen=available.some(p=>p.id===s.catalogUI.linkProduct)?s.catalogUI.linkProduct:'';
+ const product=catalogRequiredSelect(available.map(p=>[p.id,p.name+' · '+p.sku+' · '+p.unit+(p.active?'':' (inactivo)')]),'Producto a vincular',chosen);
+ const cost=catalogAmount(null,2,0,'Costo de compra por unidad');
+ const qty=catalogAmount(null,3,0,'Existencias libres');
+ const form=el('form','catalog-form');
+ const unitHint=el('p','small','Selecciona el producto para conocer la unidad.');
+ function showUnit(){const p=available.find(p=>p.id===product.value);s.catalogUI.linkProduct=product.value;unitHint.textContent=p?'Unidad comercial: '+p.unit+'.':'Selecciona el producto para conocer la unidad.'}
+ product.addEventListener('change',showUnit);if(chosen)showUnit();
+ append(form,append(el('div','subgrid'),field('Producto',product),field('Costo de compra (COP por unidad)',cost),field('Existencias libres',qty)),unitHint,catalogSubmit('Vincular producto'));
+ form.addEventListener('submit',e=>{
+  e.preventDefault();if(s.busy)return;
+  const p=available.find(p=>p.id===product.value),c=readCatalogAmount(cost,2,0),q=readCatalogAmount(qty,3,0);
+  if(!p||c===null||q===null){msg('Selecciona un producto e ingresa el costo y las existencias válidos. No uses separadores de miles.',true);return}
+  catalogWrite('¿Vincular '+p.name+' a '+supplier.name+' con '+quantity(q)+' '+p.unit+' disponibles y costo de '+catalogMoney(c)+' por unidad?',()=>rpc('admin_catalog_save_inventory',{p_supplier_id:supplier.id,p_product_id:p.id,p_inventory_id:null,p_expected_cost:null,p_expected_qty:null,p_cost:c,p_qty:q}),'Producto vinculado. Si está inactivo, vuelve a Catálogo para habilitar la venta.');
+ });
+ return append(section,form);
+}
+async function adminInventory(epoch,rev){
+ if(s.profile?.role!=='admin')throw new Error('Acceso administrativo requerido.');
+ const d=result(await rpc('admin_catalog_overview'));
+ if(!isCurrent(epoch,rev))return empty('Sesión modificada.');
+ const suppliers=arr(d.suppliers),products=arr(d.products),root=el('div');
+ if(!suppliers.length)return card('Inventario por proveedor',empty('Aún no hay proveedores registrados.'));
+ const supplier=suppliers.find(x=>x.id===s.catalogUI.supplierId)||suppliers.find(x=>x.active===true)||suppliers[0];
+ s.catalogUI.supplierId=supplier.id;
+ const choice=select(suppliers.map(x=>[x.id,x.name+' · '+x.code+(x.active===true?'':' (inactivo)')]),supplier.id);
+ choice.setAttribute('aria-label','Proveedor');
+ choice.addEventListener('change',()=>{if(s.busy)return;s.catalogUI.supplierId=choice.value;s.catalogUI.inventorySearch='';render()});
+ root.append(card('Inventario por proveedor',el('p','small','Información privada de PeraCo. Registra solamente existencias libres para venta, descontando las reservas vigentes.'),field('Proveedor',choice),catalogStatus(supplier.active===true)));
+ const response=result(await rpc('admin_catalog_inventory',{p_supplier_id:supplier.id}));
+ if(!isCurrent(epoch,rev))return empty('Sesión modificada.');
+ const linked=arr(response.inventory);
+ const chosenProduct=products.find(p=>p.id===s.catalogUI.linkProduct);
+ if(chosenProduct&&linked.some(i=>i.product_id===chosenProduct.id))root.append(el('p','notice','El producto '+chosenProduct.name+' ya está vinculado a este proveedor; puedes editarlo en la lista.'));
+ append(root,append(el('div','grid'),metric('Productos vinculados',linked.length),metric('Con existencias libres',linked.filter(i=>Number(i.available_quantity)>0).length),metric('Sin existencias',linked.filter(i=>i.available_quantity!==null&&Number(i.available_quantity)===0).length)),catalogLinkForm(products,linked,supplier));
+ const localSearch=catalogSearchInput('Buscar producto o SKU',s.catalogUI.inventorySearch),listing=el('div'),count=el('p','small');
+ function draw(){
+  s.catalogUI.inventorySearch=localSearch.value;
+  const q=catalogText(localSearch.value.trim()),rows=linked.filter(i=>!q||[i.name,i.sku].some(x=>catalogText(x).includes(q)));
+  count.textContent=rows.length+' de '+linked.length+' productos vinculados';
+  listing.replaceChildren();
+  if(!rows.length){listing.append(empty('No hay productos vinculados para esta búsqueda.'));return}
+  const data=rows.map(i=>{
+   const c=catalogAmount(i.purchase_price,2,0,'Costo de compra de '+i.name);
+   const qty=catalogAmount(i.available_quantity,3,0,'Existencias libres de '+i.name);
+   const save=btn('Guardar',()=>{
+    const cost=readCatalogAmount(c,2,0),stock=readCatalogAmount(qty,3,0);
+    if(cost===null||stock===null){msg('Revisa el costo y las existencias. Deben ser valores no negativos, con hasta 2 y 3 decimales respectivamente.',true);return}
+    if(i.purchase_price!==null&&i.available_quantity!==null&&Number(i.purchase_price)===cost&&Number(i.available_quantity)===stock){msg('El inventario no ha cambiado.');return}
+    catalogWrite('¿Guardar '+i.name+' para '+supplier.name+' con '+quantity(stock)+' '+i.unit+' disponibles y costo de '+catalogMoney(cost)+' por unidad? Confirma que las existencias excluyen las reservas actuales.',()=>rpc('admin_catalog_save_inventory',{p_supplier_id:supplier.id,p_product_id:i.product_id,p_inventory_id:i.id,p_expected_cost:i.purchase_price??null,p_expected_qty:i.available_quantity??null,p_cost:cost,p_qty:stock}),'Inventario actualizado.');
+   },'small');
+   if(supplier.active!==true){save.disabled=true;c.disabled=true;qty.disabled=true;}
+   return [append(el('div','catalog-product'),el('strong','',i.name),el('span','small',i.sku)),i.unit,catalogStatus(i.product_active===true),c,qty,save];
+  });
+  const tbl=table(['Producto / SKU','Unidad','Producto','Costo de compra (COP)','Existencias libres','Acción'],data);tbl.classList.add('catalog-table');listing.append(tbl);
+ }
+ localSearch.addEventListener('input',()=>{if(!s.busy)draw()});draw();
+ return append(root,card('Existencias de '+supplier.name,append(el('div','filter'),localSearch),count,listing));
 }
 
 function shoppingCard(){return card('Compra sin suscripción',el('p','','Consulta productos y realiza pedidos desde WhatsApp o el catálogo de PeraCo.'),append(el('div','actions'),Object.assign(el('a','btn','Comprar por WhatsApp'),{href:'https://wa.me/573145155436',target:'_blank',rel:'noopener noreferrer'}),Object.assign(el('a','btn secondary','Ver catálogo'),{href:'./index.html'})))}
