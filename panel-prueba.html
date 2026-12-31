@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://vhoyfnjbkytfedtzxhji.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>PeraCo | Acceso por WhatsApp</title>
+<title>PeraCo | Acceso al panel</title>
 <style>
 :root{--green:#136c46;--deep:#123c2b;--mint:#e7f3e9;--paper:#f3f6f2;--line:#dce5dc;--ink:#1a3025;--muted:#64776b;--red:#ac382d;--amber:#8e5d14;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}a{color:var(--green)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #76b88a;outline-offset:2px}
@@ -13,6 +13,8 @@
 
 .phone-box{display:flex;align-items:center;border:1px solid #cdd9cd;border-radius:9px;background:#fff;overflow:hidden}.phone-prefix{padding:10px 13px;background:#edf4ee;border-right:1px solid #cdd9cd;font-weight:700;flex:none}.phone-box input{border:0;border-radius:0;min-width:0;outline-offset:-3px}.login .otp-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.login .otp-actions .btn{flex:1;width:auto;font-size:13px}.login .otp-actions button{min-height:40px}.otp-code{font-size:22px;letter-spacing:.25em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}.login .muted{line-height:1.55}.login a{font-weight:650}.login .access-step{display:flex;gap:7px;margin:16px 0 20px;align-items:center}.step-dot{width:34px;height:4px;border-radius:6px;background:#dce5dc}.step-dot.current{background:var(--green)}.login-note{border-top:1px solid var(--line);margin-top:23px;padding:14px 0 0}.access-caption{margin-top:15px}.wa-icon{width:20px;height:20px;display:inline-flex}.login .btn{min-height:45px}.login .login-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.phone-target{color:var(--deep);font-weight:700}.otp-hint{font-size:13px;color:var(--muted);margin:5px 0 14px}.login-form-label{font-size:14px}.login .ghost{background:none;border:0;color:var(--green);font-weight:700;padding:8px 0}.login .ghost:disabled{color:var(--muted)}.login .ghost:hover:not(:disabled){text-decoration:underline}
 .order-summary{display:flex;gap:12px;align-items:center;flex-wrap:wrap;cursor:pointer;list-style:none;padding:5px 0}.order-summary::-webkit-details-marker{display:none}.order-info{display:flex;flex-direction:column;flex:1;min-width:120px}.order-total{font-variant-numeric:tabular-nums}.order-summary:after{content:'▸';font-size:16px;color:var(--green)}details[open]>.order-summary:after{content:'▾'}details.card{padding:14px}details[open]>.order-summary{margin-bottom:12px}
+
+.access-choices{display:grid;gap:12px;margin-top:23px}.access-choices .btn{min-height:50px;text-align:center}.access-choice{border:1px solid var(--line);border-radius:12px;padding:15px;background:#f6f9f5;text-align:left;display:flex;gap:13px;align-items:center;color:var(--ink)}.access-choice:hover{border-color:var(--green);background:#edf5ed}.access-choice .symbol{font-size:26px;line-height:1;flex:none}.access-choice strong{display:block;font-size:15px}.access-choice .small{font-weight:400}.registration{margin-top:18px}.registration .btn{margin-top:12px}.registration .field{margin:13px 0}.registration-status{display:grid;gap:12px;margin-top:20px}.registration-status .btn{width:100%}.checkline{display:flex;align-items:flex-start;gap:9px;margin:10px 0;font-weight:normal;color:var(--muted);line-height:1.45}.checkline input{width:17px;flex:none;margin-top:3px}.login .access-caption{margin-top:14px}.login .access-caption button{width:auto;min-height:0;padding:9px 0;background:none;color:var(--green);border:0}.login .access-caption button:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -23,11 +25,19 @@
 </header>
 <main class="wrap">
 <section class="login" id="login">
- <div class="login-heading"><div class="small accent">ACCESO PRIVADO</div><span class="pill">WhatsApp</span></div>
- <h1 id="loginTitle">Ingresa a PeraCo</h1>
- <p id="loginDescription" class="muted">Usa el celular registrado en PeraCo. Recibirás un código temporal por WhatsApp para iniciar sesión.</p>
- <div class="access-step" aria-hidden="true"><span id="stepPhone" class="step-dot current"></span><span id="stepCode" class="step-dot"></span></div>
- <form id="phoneForm" novalidate>
+ <div class="login-heading"><div class="small accent">Portal PeraCo</div><span class="pill" id="loginMethod">Cuenta</span></div>
+ <h1 id="loginTitle">Bienvenido a PeraCo</h1>
+ <p id="loginDescription" class="muted">Elige cómo quieres acceder.</p>
+ <div id="homeChoices" class="access-choices">
+  <button class="btn" id="registerChoice" type="button">Registrar</button>
+  <button class="btn secondary" id="loginChoice" type="button">Iniciar sesión</button>
+ </div>
+ <div id="loginChoices" class="access-choices" hidden>
+  <button class="access-choice" type="button" id="userChoice"><span class="symbol" aria-hidden="true">👤</span><span><strong>Usuario</strong><span class="small">Restaurante, proveedor o repartidor · WhatsApp</span></span></button>
+  <button class="access-choice" type="button" id="adminChoice"><span class="symbol" aria-hidden="true">🔐</span><span><strong>Administrador</strong><span class="small">Correo y contraseña</span></span></button>
+ </div>
+ <div class="access-step" id="accessStep" aria-hidden="true" hidden><span id="stepPhone" class="step-dot current"></span><span id="stepCode" class="step-dot"></span></div>
+ <form id="phoneForm" hidden novalidate>
   <div class="field"><label for="phoneNumber" class="login-form-label">Número de celular</label><div class="phone-box"><span class="phone-prefix" aria-hidden="true">+57</span><input id="phoneNumber" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="300 123 4567" maxlength="24" required aria-describedby="phoneHint"></div><div id="phoneHint" class="small">Celular colombiano de 10 dígitos.</div></div>
   <button type="submit" id="sendButton" class="btn">Solicitar código por WhatsApp</button>
  </form>
@@ -38,8 +48,29 @@
   <div class="otp-actions"><button type="button" class="btn secondary" id="changePhone">Cambiar número</button><button type="button" class="btn secondary" id="resendButton">Reenviar código</button></div>
   <p id="resendHint" class="otp-hint" role="status"></p>
  </form>
+ <form id="adminForm" hidden>
+  <div class="field"><label for="adminEmail" class="login-form-label">Correo electrónico</label><input id="adminEmail" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+  <div class="field"><label for="adminPassword" class="login-form-label">Contraseña</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" required></div>
+  <button type="submit" id="adminSubmit" class="btn">Ingresar como administrador</button>
+ </form>
+ <form id="registrationForm" class="registration" hidden>
+  <div class="notice">Celular verificado. Completa tus datos para crear tu cuenta.</div>
+  <div class="field"><label for="registrationRole">¿Cómo usarás PeraCo?</label>
+   <select id="registrationRole" required><option value="">Selecciona tu tipo de usuario</option><option value="restaurant">🍽️ Restaurante</option><option value="supplier">🥬 Proveedor</option><option value="driver">🛵 Repartidor</option></select>
+  </div>
+  <div class="field"><label for="registrationName">Nombre completo del responsable</label><input id="registrationName" type="text" autocomplete="name" minlength="2" maxlength="120" required></div>
+  <div class="field" id="businessField" hidden><label id="businessLabel" for="registrationBusiness">Nombre del negocio</label><input id="registrationBusiness" type="text" maxlength="150" autocomplete="organization" disabled></div>
+  <div class="field"><label for="registrationCity">Municipio o ciudad</label><input id="registrationCity" type="text" autocomplete="address-level2" minlength="2" maxlength="100" required></div>
+  <div class="field" id="addressField" hidden><label id="addressLabel" for="registrationAddress">Dirección del negocio</label><input id="registrationAddress" type="text" maxlength="250" autocomplete="street-address" disabled></div>
+  <div class="field" id="vehicleField" hidden><label for="registrationVehicle">Medio de transporte</label><select id="registrationVehicle" disabled><option value="">Seleccionar</option><option value="motorcycle">Moto</option><option value="bicycle">Bicicleta</option><option value="car">Automóvil</option><option value="van">Camioneta</option><option value="walking">A pie</option><option value="other">Otro</option></select></div>
+  <p class="small" id="registrationReviewHint" hidden></p>
+  <p class="small">Los datos se guardan en PeraCo para gestionar tu cuenta y tu operación. Tu número se verificó por WhatsApp; no necesitas correo ni contraseña.</p>
+  <button id="registrationSubmit" type="submit" class="btn">Completar registro</button>
+ </form>
+ <section id="registrationStatus" class="registration-status" hidden></section>
  <div id="loginMessage" role="status" aria-live="polite"></div>
- <div class="login-note">No necesitas correo ni contraseña. Para comprar por WhatsApp sin iniciar sesión, <a href="https://wa.me/573145155436" target="_blank" rel="noopener noreferrer">abre el chat de PeraCo</a>.</div>
+ <div class="access-caption"><button type="button" class="btn secondary" id="switchLogin" hidden>Volver</button></div>
+ <div class="login-note" id="loginNote">Restaurantes, proveedores y repartidores: no necesitas correo ni contraseña. Para comprar por WhatsApp sin iniciar sesión, <a href="https://wa.me/573145155436" target="_blank" rel="noopener noreferrer">abre el chat de PeraCo</a>.</div>
 </section>
 <section id="application" hidden>
  <div class="session"><div><h1 id="roleTitle"></h1><p class="muted" id="identity"></p></div><div class="actions"><button class="btn secondary" id="refreshButton">Actualizar</button><button class="btn secondary" id="logoutButton">Cerrar sesión</button></div></div>
@@ -60,7 +91,7 @@ const labels={admin:'Administración',supplier:'Proveedor',driver:'Repartidor',r
  packing:'Empacando',ready:'Listo',assigned:'Asignado',collecting:'Recogiendo',collected:'Recogido',
  available:'Disponible',offline:'No disponible',busy:'Ocupado',in_progress:'En gestión',resolved:'Resuelta',dismissed:'Descartada',
  completed:'Procesado',failed:'Fallido',discarded:'Descartado',send_unconfirmed:'Envío incierto'};
-const s={token:null,uid:null,profile:null,tab:null,epoch:0,render:0,busy:false,orders:[],logistics:null,detail:null,orderFilter:'',statusFilter:'',expiration:null,loginPhone:null,loginBusy:false,otpRetryAt:0,otpTimer:null};
+const s={token:null,uid:null,profile:null,tab:null,epoch:0,render:0,busy:false,orders:[],logistics:null,detail:null,orderFilter:'',statusFilter:'',expiration:null,loginPhone:null,loginBusy:false,otpRetryAt:0,otpTimer:null,loginMode:'home',registering:false};
 const tx=(x)=>x===null||x===undefined||x===''?'—':String(x);
 const money=x=>x===null||x===undefined||!Number.isFinite(Number(x))?'—':new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(x));
 const date=x=>x&&Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('es-CO',{timeZone:'America/Bogota'}):'—';
@@ -107,6 +138,7 @@ function updateOtpControls(){
  const remaining=Math.max(0,Math.ceil((s.otpRetryAt-Date.now())/1000));
  $('sendButton').disabled=s.loginBusy||remaining>0;
  $('verifyButton').disabled=s.loginBusy;
+ $('adminSubmit').disabled=s.loginBusy;$('switchLogin').disabled=s.loginBusy;$('adminEmail').disabled=s.loginBusy;$('adminPassword').disabled=s.loginBusy;$('registrationSubmit').disabled=s.loginBusy;
  $('changePhone').disabled=s.loginBusy;
  $('resendButton').disabled=s.loginBusy||remaining>0;
  $('resendHint').textContent=remaining?'Puedes solicitar otro código en '+remaining+' s.':'';
@@ -114,32 +146,153 @@ function updateOtpControls(){
  if(!remaining&&s.otpTimer){clearInterval(s.otpTimer);s.otpTimer=null;}
 }
 function startCooldown(){s.otpRetryAt=Date.now()+60000;if(s.otpTimer)clearInterval(s.otpTimer);s.otpTimer=setInterval(updateOtpControls,1000);updateOtpControls()}
+function clearRegistration(){
+ for(const id of ['registrationRole','registrationName','registrationBusiness','registrationCity','registrationAddress','registrationVehicle'])$(id).value='';
+ updateRegistrationFields();$('registrationStatus').replaceChildren();
+}
+function showStage(stage,title,description,method){
+ for(const id of ['homeChoices','loginChoices','phoneForm','otpForm','adminForm','registrationForm','registrationStatus'])$(id).hidden=true;
+ $(stage).hidden=false;$('loginTitle').textContent=title;$('loginDescription').textContent=description;$('loginMethod').textContent=method;
+ $('accessStep').hidden=!['phoneForm','otpForm'].includes(stage);$('switchLogin').hidden=stage==='homeChoices';
+ $('switchLogin').textContent=['registrationForm','registrationStatus'].includes(stage)?'Cerrar sesión':'Volver';
+}
+function showHome(){
+ s.loginMode='home';s.registering=false;s.loginPhone=null;$('phoneNumber').value='';$('otpCode').value='';$('phoneTarget').textContent='';$('adminPassword').value='';$('adminEmail').value='';clearRegistration();
+ showStage('homeChoices','Bienvenido a PeraCo','Elige cómo quieres acceder.','Cuenta');$('stepCode').classList.remove('current');updateOtpControls();
+}
+function showLoginChoices(){
+ s.loginMode='choose';s.registering=false;s.loginPhone=null;$('adminPassword').value='';$('adminEmail').value='';$('phoneNumber').value='';$('otpCode').value='';
+ showStage('loginChoices','Iniciar sesión','Selecciona tu tipo de acceso.','Cuenta');updateOtpControls();
+}
 function showPhoneStep(focus=false){
- s.loginPhone=null;$('phoneForm').hidden=false;$('otpForm').hidden=true;$('otpCode').value='';$('phoneTarget').textContent='';
- $('loginTitle').textContent='Ingresa a PeraCo';$('loginDescription').textContent='Usa el celular registrado en PeraCo. Recibirás un código temporal por WhatsApp para iniciar sesión.';
+ s.loginMode='phone';s.loginPhone=null;$('otpCode').value='';$('phoneTarget').textContent='';$('adminPassword').value='';$('adminEmail').value='';
+ showStage('phoneForm',s.registering?'Regístrate en PeraCo':'Ingresa a PeraCo',s.registering?'Verifica tu celular con un código temporal de WhatsApp para crear tu cuenta.':'Usa el celular registrado en PeraCo. Recibirás un código temporal por WhatsApp.','WhatsApp');
  $('stepCode').classList.remove('current');updateOtpControls();if(focus)$('phoneNumber').focus();
 }
+function showAdminStep(){
+ s.loginMode='admin';s.registering=false;s.loginPhone=null;$('phoneNumber').value='';$('otpCode').value='';$('adminPassword').value='';
+ showStage('adminForm','Acceso administrativo','Ingresa con tu correo y contraseña de PeraCo.','Administración');updateOtpControls();$('adminEmail').focus();
+}
+function chooseStage(fn){if(s.loginBusy)return;s.epoch++;msg('',false,true);fn()}
+$('registerChoice').addEventListener('click',()=>chooseStage(()=>{s.registering=true;showPhoneStep(true)}));
+$('loginChoice').addEventListener('click',()=>chooseStage(showLoginChoices));
+$('userChoice').addEventListener('click',()=>chooseStage(()=>{s.registering=false;showPhoneStep(true)}));
+$('adminChoice').addEventListener('click',()=>chooseStage(showAdminStep));
+$('switchLogin').addEventListener('click',()=>{
+ if(s.loginBusy)return;
+ if(s.token){const token=s.token;resetSession('Sesión cerrada.');void revokeSession(token);return}
+ chooseStage(()=>{if(s.loginMode==='admin'||(s.loginMode==='phone'&&!s.registering))showLoginChoices();else showHome()});
+});
 function showCodeStep(phone){
- s.loginPhone=phone;$('phoneForm').hidden=true;$('otpForm').hidden=false;$('otpCode').value='';
- $('phoneTarget').textContent='+57 ••• ••• '+phone.slice(-4);$('loginTitle').textContent='Verifica tu acceso';
- $('loginDescription').textContent='Escribe el código temporal recibido en WhatsApp. No lo compartas con nadie.';$('stepCode').classList.add('current');updateOtpControls();$('otpCode').focus();
+ s.loginPhone=phone;$('otpCode').value='';$('phoneTarget').textContent='+57 ••• ••• '+phone.slice(-4);
+ showStage('otpForm','Verifica tu acceso','Escribe el código temporal recibido en WhatsApp. No lo compartas con nadie.','WhatsApp');
+ $('verifyButton').textContent=s.registering?'Verificar y continuar':'Ingresar al panel';$('stepCode').classList.add('current');updateOtpControls();$('otpCode').focus();
 }
 function resetSession(message=''){
  clearTimeout(s.expiration);s.expiration=null;s.epoch++;s.render++;s.token=null;s.uid=null;s.profile=null;s.tab=null;s.busy=false;s.loginBusy=false;s.orders=[];s.logistics=null;s.detail=null;s.orderFilter='';s.statusFilter='';
- $('content').replaceChildren();$('nav').replaceChildren();$('message').replaceChildren();$('identity').textContent='';$('roleTitle').textContent='';$('application').hidden=true;$('login').hidden=false;$('phoneNumber').value='';showPhoneStep();$('refreshButton').disabled=false;msg(message,false,true);
+ $('content').replaceChildren();$('nav').replaceChildren();$('message').replaceChildren();$('identity').textContent='';$('roleTitle').textContent='';$('application').hidden=true;$('login').hidden=false;$('phoneNumber').value='';showHome();$('refreshButton').disabled=false;msg(message,false,true);
 }
-async function getProfile(){const rows=arr(await request('/rest/v1/user_profiles?select=id,full_name,role,active&id=eq.'+encodeURIComponent(s.uid)));if(rows.length!==1||rows[0].id!==s.uid||rows[0].active!==true||!['admin','supplier','driver','restaurant'].includes(rows[0].role))throw new Error('Tu perfil no está autorizado o activo. Contacta a PeraCo.');return rows[0]}
+async function lookupProfile(){
+ const rows=arr(await request('/rest/v1/user_profiles?select=id,full_name,role,active&id=eq.'+encodeURIComponent(s.uid)));
+ if(rows.length===0)return null;
+ if(rows.length!==1||rows[0].id!==s.uid||!['admin','supplier','driver','restaurant'].includes(rows[0].role))throw new Error('Perfil no válido.');
+ return rows[0];
+}
+async function getProfile(){const p=await lookupProfile();if(!p||p.active!==true)throw new Error('Tu perfil no está autorizado o activo. Contacta a PeraCo.');return p}
+async function enterApplication(profile,epoch){
+ if(!isCurrent(epoch)||!profile||profile.active!==true)throw new Error('Perfil no autorizado.');
+ s.profile=profile;s.loginPhone=null;s.registering=false;$('phoneNumber').value='';$('phoneTarget').textContent='';$('otpCode').value='';$('adminEmail').value='';$('adminPassword').value='';clearRegistration();
+ $('login').hidden=true;$('application').hidden=false;$('roleTitle').textContent=labels[profile.role];$('identity').textContent=profile.full_name;
+ s.loginBusy=false;updateOtpControls();msg('',false,true);setupNav();await render();
+}
+function updateRegistrationFields(){
+ const role=$('registrationRole').value,isBusiness=role==='restaurant'||role==='supplier',isDriver=role==='driver';
+ $('businessField').hidden=!isBusiness;$('addressField').hidden=!isBusiness;$('vehicleField').hidden=!isDriver;
+ for(const [id,enabled] of [['registrationBusiness',isBusiness],['registrationAddress',isBusiness],['registrationVehicle',isDriver]]){$(id).disabled=!enabled;$(id).required=enabled;if(!enabled)$(id).value=''}
+ $('businessLabel').textContent=role==='restaurant'?'Nombre del restaurante':'Nombre del proveedor';
+ $('addressLabel').textContent=role==='restaurant'?'Dirección de entrega':'Dirección de recogida';
+ $('registrationReviewHint').hidden=!role;$('registrationReviewHint').textContent=role==='restaurant'?'Tu cuenta no incluye una suscripción automática. Si el teléfono ya tiene un vínculo comercial, PeraCo verificará la identidad.':'El registro quedará pendiente hasta que PeraCo verifique y habilite tu perfil.';
+}
+$('registrationRole').addEventListener('change',updateRegistrationFields);
+function showRegistrationForm(){
+ s.loginMode='onboarding';clearRegistration();showStage('registrationForm','Completa tu registro','Tu identidad telefónica ya está verificada.','Cuenta nueva');
+ s.loginBusy=false;updateOtpControls();msg('',false,true);$('registrationRole').focus();
+}
+function showRegistrationStatus(state){
+ s.loginMode='onboarding';showStage('registrationStatus','Tu solicitud de registro','Consulta el estado de tu cuenta.','Identidad verificada');
+ const status=state.status;
+ const title=status==='pending'?'Pendiente de aprobación':status==='rejected'?'Solicitud no aprobada':status==='unregistered'?'Registro incompleto':'Acceso pendiente de verificación';
+ const note=status==='pending'?'Tus datos ya quedaron guardados. PeraCo debe revisar tu solicitud antes de activar el panel. Puedes regresar e iniciar sesión con tu teléfono para consultar el estado.':status==='rejected'?'Comunícate con PeraCo si necesitas revisar tu solicitud.':status==='unregistered'?'Completa tus datos para habilitar tu cuenta.':'Comunícate con PeraCo para verificar tu identidad.';
+ const dest=$('registrationStatus');dest.replaceChildren(el('h2','',title));
+ if(state.role&&labels[state.role])dest.append(el('p','small',labels[state.role]));
+ if(state.full_name)dest.append(el('strong','',state.full_name));
+ dest.append(el('p','muted',note));
+ if(status==='unregistered')dest.append(btn('Completar registro',showRegistrationForm));
+ else if(status==='pending')dest.append(btn('Consultar estado',async()=>{if(s.loginBusy||!s.token)return;const epoch=s.epoch;s.loginBusy=true;updateOtpControls();
+  try{await resumeOnboarding(epoch,false)}catch(e){if(isCurrent(epoch))msg('No se pudo consultar tu estado. Intenta nuevamente.',true,true)}finally{if(isCurrent(epoch)){s.loginBusy=false;updateOtpControls()}}
+ },'secondary'));
+ dest.append(Object.assign(el('a','btn secondary','Contactar con PeraCo'),{href:'https://wa.me/573145155436',target:'_blank',rel:'noopener noreferrer'}));
+ s.loginBusy=false;updateOtpControls();msg('',false,true);
+}
+async function resumeOnboarding(epoch,startForm){
+ const profile=await lookupProfile();if(!isCurrent(epoch))return;
+ if(profile){if(profile.role==='admin'||profile.active!==true)throw new Error('Acceso no habilitado.');return enterApplication(profile,epoch)}
+ const state=result(await rpc('portal_registration_state'));if(!isCurrent(epoch))return;
+ if(state.status==='unregistered'&&startForm)showRegistrationForm();else showRegistrationStatus(state);
+}
+$('registrationForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(s.loginMode!=='onboarding'||!s.token||s.loginBusy)return;
+ const role=$('registrationRole').value;
+ if(!['restaurant','supplier','driver'].includes(role)){msg('Selecciona un tipo de usuario.',true,true);return}
+ const epoch=s.epoch;s.loginBusy=true;updateOtpControls();msg('Guardando registro…',false,true);
+ try{
+  const data=result(await rpc('portal_register',{p_role:role,p_full_name:$('registrationName').value.trim(),p_business_name:role==='driver'?null:$('registrationBusiness').value.trim(),p_city:$('registrationCity').value.trim(),p_address:role==='driver'?null:$('registrationAddress').value.trim(),p_vehicle_type:role==='driver'?$('registrationVehicle').value:null}));
+  if(!isCurrent(epoch))return;
+  await resumeOnboarding(epoch,false);
+ }catch(e){if(isCurrent(epoch))msg('No se pudo confirmar el registro. Puedes volver a intentarlo: no se duplicará una solicitud ya guardada. '+e.message,true,true)}
+ finally{if(isCurrent(epoch)){s.loginBusy=false;updateOtpControls()}}
+});
+async function openSession(data,epoch,mode){
+ const ttl=Number(data?.expires_in);
+ if(typeof data?.access_token!=='string'||!data.access_token||typeof data?.user?.id!=='string'||!data.user.id||!Number.isFinite(ttl)||ttl<=0)throw new Error('Sesión no confirmada.');
+ s.token=data.access_token;s.uid=data.user.id;
+ s.expiration=setTimeout(()=>{if(isCurrent(epoch))resetSession('Sesión vencida. Ingresa nuevamente.')},Math.min(ttl*1000,3600000));
+ if(mode==='admin'){const profile=await getProfile();if(!isCurrent(epoch)||profile.role!=='admin')throw new Error('Método de acceso no autorizado.');return enterApplication(profile,epoch)}
+ return resumeOnboarding(epoch,s.registering);
+}
+async function revokeSession(token){
+ if(!token)return;
+ try{await fetch(URL_BASE+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:PUBLIC_KEY,Authorization:'Bearer '+token},cache:'no-store'})}catch{}
+}
+$('adminForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(s.loginMode!=='admin'||s.loginBusy)return;
+ const email=$('adminEmail').value.trim(),password=$('adminPassword').value;
+ if(!email||!password){msg('Ingresa el correo y la contraseña.',true,true);return}
+ const epoch=++s.epoch;s.loginBusy=true;updateOtpControls();msg('Verificando acceso administrativo…',false,true);$('adminPassword').value='';
+ let receivedToken=null;
+ try{
+  const data=await request('/auth/v1/token?grant_type=password',{method:'POST',authenticated:false,epoch,body:{email,password}});
+  receivedToken=typeof data?.access_token==='string'?data.access_token:null;
+  await openSession(data,epoch,'admin');
+ }catch{
+  if(isCurrent(epoch)){
+   if(receivedToken){resetSession();showAdminStep();}else{s.loginBusy=false;updateOtpControls();}
+   msg('No se pudo iniciar sesión como administrador. Verifica tus credenciales y que el acceso esté habilitado.',true,true);$('adminPassword').focus();
+  }
+  if(receivedToken)void revokeSession(receivedToken);
+ }finally{if(isCurrent(epoch)){s.loginBusy=false;updateOtpControls()}}
+});
 async function requestOtp(phone){
- if(s.loginBusy||Date.now()<s.otpRetryAt)return;
+ if(s.loginMode!=='phone'||s.loginBusy||Date.now()<s.otpRetryAt)return;
  const epoch=++s.epoch;s.loginBusy=true;startCooldown();msg('Solicitando código…',false,true);
  try{
-  // El Send SMS Hook de Supabase entrega este OTP mediante Meta Cloud API; no se usan códigos locales ni se crean cuentas públicas.
-  await request('/auth/v1/otp',{method:'POST',authenticated:false,epoch,body:{phone,create_user:false,channel:'sms'}});
+  // El mismo hook entrega OTP por WhatsApp; solo Registrar habilita la creación de identidad Auth.
+  await request('/auth/v1/otp',{method:'POST',authenticated:false,epoch,body:{phone,create_user:s.registering,channel:'sms'}});
  }catch{/* Evitar revelar si un número tiene cuenta, si el proveedor falló o si la solicitud fue limitada. */}
  finally{
   if(isCurrent(epoch)){
    s.loginBusy=false;showCodeStep(phone);
-   msg('Si este número está autorizado y el servicio está disponible, recibirás un código por WhatsApp. Si no llega, espera y vuelve a intentarlo.',false,true);
+   msg('Si el servicio está disponible y el número puede usar este acceso, recibirás un código por WhatsApp. Si no llega, espera y vuelve a intentarlo.',false,true);
   }
  }
 }
@@ -148,19 +301,14 @@ $('resendButton').addEventListener('click',()=>{if(s.loginPhone)void requestOtp(
 $('changePhone').addEventListener('click',()=>{if(s.loginBusy)return;s.epoch++;msg('',false,true);showPhoneStep(true)});
 $('otpCode').addEventListener('input',()=>{$('otpCode').value=$('otpCode').value.replace(/[^0-9]/g,'').slice(0,6)});
 $('otpForm').addEventListener('submit',async e=>{
- e.preventDefault();if(s.loginBusy||!s.loginPhone)return;
+ e.preventDefault();if(s.loginMode!=='phone'||s.loginBusy||!s.loginPhone)return;
  const otp=$('otpCode').value.trim();if(!/^[0-9]{6}$/.test(otp)){msg('Ingresa los seis dígitos del código.',true,true);$('otpCode').focus();return}
  const epoch=++s.epoch,phone=s.loginPhone;s.loginBusy=true;updateOtpControls();msg('Verificando código…',false,true);$('otpCode').value='';
  let receivedToken=null;
  try{
   const data=await request('/auth/v1/verify',{method:'POST',authenticated:false,epoch,body:{phone,token:otp,type:'sms'}});
-  const ttl=Number(data?.expires_in);
-  if(typeof data?.access_token!=='string'||!data.access_token||typeof data?.user?.id!=='string'||!data.user.id||!Number.isFinite(ttl)||ttl<=0)throw new Error('Sesión no confirmada.');
-  receivedToken=data.access_token;s.token=receivedToken;s.uid=data.user.id;s.profile=await getProfile();
-  if(!isCurrent(epoch))return;
-  s.loginPhone=null;$('phoneNumber').value='';$('phoneTarget').textContent='';$('otpCode').value='';$('login').hidden=true;$('application').hidden=false;$('roleTitle').textContent=labels[s.profile.role];$('identity').textContent=s.profile.full_name;
-  s.expiration=setTimeout(()=>{if(isCurrent(epoch)){resetSession('Sesión vencida. Solicita un código nuevo.')}},Math.min(ttl*1000,3600000));
-  s.loginBusy=false;updateOtpControls();msg('',false,true);setupNav();await render();
+  receivedToken=typeof data?.access_token==='string'?data.access_token:null;
+  await openSession(data,epoch,'phone');
  }catch(error){
   if(isCurrent(epoch)){
    if(receivedToken){
@@ -172,7 +320,7 @@ $('otpForm').addEventListener('submit',async e=>{
  finally{if(isCurrent(epoch)){s.loginBusy=false;updateOtpControls()}}
 });
 $('logoutButton').addEventListener('click',async()=>{const token=s.token;resetSession('Sesión cerrada.');if(token)try{await fetch(URL_BASE+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:PUBLIC_KEY,Authorization:'Bearer '+token},cache:'no-store'})}catch{}});
-const tabs={admin:[['orders','Pedidos'],['logistics','Logística'],['whatsapp','WhatsApp'],['alerts','Alertas'],['access','Accesos'],['restaurants','Restaurantes']],supplier:[['supplierOrders','Mis pedidos'],['inventory','Inventario']],driver:[['driver','Mi entrega']],restaurant:[['restaurant','Mi cuenta'],['restaurantOrders','Mis pedidos']]};
+const tabs={admin:[['orders','Pedidos'],['logistics','Logística'],['whatsapp','WhatsApp'],['alerts','Alertas'],['access','Accesos'],['registrations','Registros'],['restaurants','Restaurantes']],supplier:[['supplierOrders','Mis pedidos'],['inventory','Inventario']],driver:[['driver','Mi entrega']],restaurant:[['restaurant','Mi cuenta'],['restaurantOrders','Mis pedidos']]};
 function setupNav(){const n=$('nav');n.replaceChildren();const options=tabs[s.profile.role];s.tab=options[0][0];for(const [key,name] of options){const b=el('button','',name);b.type='button';b.dataset.tab=key;b.addEventListener('click',()=>{if(!s.busy){s.tab=key;s.detail=null;render()}});n.append(b)}updateNav()}
 function updateNav(){for(const b of $('nav').children){if(b.dataset.tab===s.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.disabled=s.busy}}
 $('refreshButton').addEventListener('click',()=>{if(!s.busy)render()});
@@ -184,6 +332,7 @@ async function render(){if(!s.token||!s.profile)return;const epoch=s.epoch,rev=+
  else if(tab==='whatsapp')view=await adminWhatsApp();
  else if(tab==='alerts')view=await adminAlerts();
  else if(tab==='access')view=await adminAccess(epoch,rev);
+ else if(tab==='registrations')view=await adminRegistrations();
  else if(tab==='supplierOrders')view=await supplierOrders();
  else if(tab==='inventory')view=await inventory();
  else if(tab==='driver')view=await driver();
@@ -241,17 +390,42 @@ async function adminAlerts(){const data=result(await request('/functions/v1/admi
 async function adminAccess(epoch,rev){
  const profiles=arr(await rpc('admin_panel_identidades'));if(!isCurrent(epoch,rev))return empty('Sesión modificada.');
  const root=el('div'),list=el('div'),search=el('input');search.placeholder='Buscar usuario o rol';search.setAttribute('aria-label','Buscar usuario');
- const ready=x=>x.active===true&&x.phone_confirmed===true;
- append(root,append(el('div','grid'),metric('Perfiles registrados',profiles.length),metric('Teléfonos confirmados',profiles.filter(x=>x.phone_confirmed===true).length),metric('Perfiles activos sin verificar',profiles.filter(x=>x.active===true&&!x.phone_confirmed).length)));
+ const ready=x=>x.active===true&&x.phone_confirmed===true&&x.role!=='admin';
+ append(root,append(el('div','grid'),metric('Perfiles registrados',profiles.length),metric('Teléfonos confirmados',profiles.filter(x=>x.phone_confirmed===true).length),metric('Acceso telefónico pendiente',profiles.filter(x=>x.role!=='admin'&&x.active===true&&!x.phone_confirmed).length)));
  function renderList(){const q=search.value.trim().toLowerCase();const rows=profiles.filter(x=>!q||[x.full_name,x.role,labels[x.role]].some(v=>tx(v).toLowerCase().includes(q)));
   list.replaceChildren(rows.length?table(['Usuario','Rol','Perfil','Teléfono','Acceso telefónico'],rows.map(x=>[
    x.full_name,labels[x.role]||x.role,el('span','pill'+(x.active?'':' bad'),x.active?'Activo':'Inactivo'),
    el('span','pill'+(x.phone_confirmed?'': ' wait'),x.phone_confirmed?'Confirmado':x.has_phone?'Pendiente de verificar':'Sin vincular'),
-   el('span','pill'+(ready(x)?'':' wait'),ready(x)?'Identidad preparada':'Pendiente')
+   el('span','pill'+(x.role==='admin'||ready(x)?'':' wait'),x.role==='admin'?'Correo y contraseña':ready(x)?'Identidad preparada':'Pendiente')
   ])):empty('No se encontraron perfiles.'));
  }
  search.addEventListener('input',()=>{if(!s.busy)renderList()});renderList();
- return append(root,card('Identidades de acceso',el('p','muted','Los códigos se solicitan directamente desde la pantalla de ingreso. Consulta el estado de cada identidad; la asignación de teléfonos y roles se hará mediante un alta administrativa verificada.'),append(el('div','filter'),search),list));
+ return append(root,card('Identidades de acceso',el('p','muted','Administración utiliza correo y contraseña. Los demás perfiles solicitan sus códigos en la pantalla de ingreso. La asignación de teléfonos y roles se realiza mediante un alta administrativa verificada.'),append(el('div','filter'),search),list));
+}
+
+async function adminRegistrations(){
+ const data=result(await rpc('admin_portal_registrations')),rows=arr(data.applications),root=el('div');
+ const pending=rows.filter(x=>x.status==='pending');
+ append(root,append(el('div','grid'),metric('Solicitudes pendientes',pending.length),metric('Aprobadas',rows.filter(x=>x.status==='approved').length),metric('No aprobadas',rows.filter(x=>x.status==='rejected').length)));
+ const section=card('Solicitudes de registro',el('p','small','Verifica la identidad y los datos operativos antes de habilitar proveedores y repartidores. No se puede modificar el rol solicitado ni reemplazar perfiles existentes.'));
+ if(!rows.length)section.append(empty('Todavía no hay solicitudes.'));
+ for(const x of rows){
+  const c=append(el('div','line'),append(el('div','row'),el('strong','',x.full_name+' · '+(labels[x.role]||x.role)),el('span','pill'+(x.status==='pending'?' wait':x.status==='rejected'?' bad':''),x.status==='pending'?'Pendiente':x.status==='approved'?'Aprobada':'No aprobada')),
+   el('p','','Teléfono verificado: '+tx(x.phone)),el('p','small','Municipio: '+tx(x.city)),el('p','small','Solicitud: '+date(x.created_at)));
+  if(x.business_name)c.append(el('p','','Negocio: '+tx(x.business_name)),el('p','small','Dirección: '+tx(x.address)));
+  if(x.vehicle_type)c.append(el('p','small','Transporte: '+({motorcycle:'Moto',bicycle:'Bicicleta',car:'Automóvil',van:'Camioneta',walking:'A pie',other:'Otro'}[x.vehicle_type]||x.vehicle_type)));
+  if(x.status==='pending'){
+   if(x.review_reason==='identity_conflict')c.append(el('div','notice error','Hay un vínculo previo o un conflicto de identidad. Verifica los registros antes de volver a intentar. No se reemplazará ningún perfil.'));
+   const review=async(approve)=>{
+    if(s.busy||!s.token)return;
+    if(!confirm(approve?'¿Confirmas que verificaste estos datos y autorizas el acceso de '+x.full_name+' como '+labels[x.role]+'?':'¿No aprobar la solicitud de '+x.full_name+'?'))return;
+    const epoch=s.epoch;busyButtons(true);msg('Guardando…');try{const r=result(await rpc('admin_portal_review_registration',{p_user_id:x.user_id,p_approve:approve}));if(isCurrent(epoch)){await render();if(isCurrent(epoch))msg(r.status==='pending'?'La solicitud sigue pendiente: existe un conflicto de identidad. No se reemplazó ningún perfil.':r.status==='approved'?'Registro aprobado. El usuario ya puede ingresar con su teléfono.':'Solicitud no aprobada.',r.status==='pending');}}catch(e){if(isCurrent(epoch))msg(e.message,true)}finally{if(isCurrent(epoch))busyButtons(false)}
+   };
+   c.append(append(el('div','actions'),btn('Aprobar',()=>review(true),'small'),btn('No aprobar',()=>review(false),'danger small')));
+  }
+  section.append(c);
+ }
+ return append(root,section);
 }
 
 function shoppingCard(){return card('Compra sin suscripción',el('p','','Consulta productos y realiza pedidos desde WhatsApp o el catálogo de PeraCo.'),append(el('div','actions'),Object.assign(el('a','btn','Comprar por WhatsApp'),{href:'https://wa.me/573145155436',target:'_blank',rel:'noopener noreferrer'}),Object.assign(el('a','btn secondary','Ver catálogo'),{href:'./index.html'})))}
@@ -312,6 +486,8 @@ async function driver(){const d=result(await rpc('driver_get_logistics')),a=d.ac
  if(['assigned','collecting'].includes(a.status)&&pickups.length&&pickups.every(p=>p.status==='collected'))c.append(btn('Iniciar despacho',()=>act('¿Iniciar despacho de '+a.delivery_code+'?',()=>rpc('driver_registrar_movimiento',{p_action:'dispatch',p_code:a.delivery_code}))));
  if(a.status==='dispatched'&&!a.reported_at)c.append(btn('Reportar entrega realizada',()=>act('¿Entregaste físicamente los productos al cliente?',()=>rpc('driver_reportar_entrega',{p_delivery_code:a.delivery_code}))));
  if(a.pending_verification||a.reported_at)c.append(el('div','notice','Entrega reportada. PeraCo debe confirmar la recepción del cliente.'));append(root,c);return root}
+// Los enlaces solo eligen la pantalla inicial; no contienen información de sesión.
+if(location.hash==='#registrar'){s.registering=true;showPhoneStep()}else if(location.hash==='#ingresar'){showLoginChoices()}else showHome();
 </script>
 </body>
 </html>
