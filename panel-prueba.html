@@ -365,7 +365,7 @@ async function adminOrders(epoch,rev){
 async function openOrder(code,dest,scroll=true){if(s.busy&&scroll)return;const epoch=s.epoch,rev=s.render;s.detail=code;dest.replaceChildren(empty('Consultando pedido…'));try{
  const d=result(await rpc('admin_panel_order_detail',{p_order_code:code}));if(!isCurrent(epoch,rev)||s.detail!==code)return;
  const lines=arr(d.items),suppliers=arr(d.suppliers);const c=card('Pedido '+code,append(el('div','row'),pill(d.status),el('strong','',money(d.total))),el('p','','Restaurante: '+tx(d.restaurant)),el('p','small','Dirección: '+tx(d.address)),el('p','small','Notas: '+tx(d.notes)));
- append(c,el('h3','','Productos'),lines.length?table(['Producto','Cantidad','Venta/unidad','Compra/unidad','Orden interna'],lines.map(i=>[i.product,quantity(i.quantity)+' '+tx(i.unit),money(i.sale_price),money(i.purchase_price),i.supplier_code])):empty('Sin productos'));
+ append(c,el('h3','','Productos'),lines.length?table(['Producto','Cantidad solicitada','Cantidad base','Venta/presentación','Compra/unidad base','Orden interna'],lines.map(i=>[i.product,quantity(i.requested_quantity??i.quantity)+' '+tx(i.requested_unit??i.unit),quantity(i.quantity)+' '+tx(i.unit),catalogMoney(i.requested_unit_price??i.sale_price),catalogMoney(i.purchase_price),i.supplier_code])):empty('Sin productos'));
  append(c,el('h3','','Órdenes de proveedores'),suppliers.length?table(['Código interno','Proveedor','Estado'],suppliers.map(i=>[i.internal_code,i.supplier,pill(i.status)])):empty('Sin asignaciones'));
  if(d.status==='confirmed')append(c,btn('Asignar proveedores',()=>act('¿Asignar proveedores y reservar inventario para '+code+'? Verifica que sea un pedido real.',()=>rpc('admin_asignar_proveedores',{p_order_code:code}))));
  const activeSuppliers=suppliers.filter(x=>!['rejected','cancelled'].includes(x.status));
@@ -434,7 +434,7 @@ async function adminRegistrations(){
 }
 
 // Catálogo e inventario: operaciones exclusivamente administrativas.
-function freshCatalogUI(){return {search:'',category:'',status:'',supplierId:'',inventorySearch:'',linkProduct:''}}
+function freshCatalogUI(){return {search:'',category:'',status:'',supplierId:'',inventorySearch:'',linkProduct:'',measureProduct:'',measureUnit:'',measureOpen:false}}
 const catalogMoney=x=>x===null||x===undefined||!Number.isFinite(Number(x))?'Sin precio':new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(x));
 const catalogText=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function catalogSearchInput(placeholder,value){const x=el('input');x.type='search';x.placeholder=placeholder;x.value=value;x.setAttribute('aria-label',placeholder);return x}
@@ -478,6 +478,93 @@ function gotoCatalogInventory(productId){
  if(s.busy||s.profile?.role!=='admin')return;
  s.catalogUI.linkProduct=productId;s.catalogUI.inventorySearch='';s.tab='adminInventory';render();
 }
+const measureBaseCodes={kg:'kg',litro:'l',und:'und',cubeta:'cubeta'};
+const baseLabels={kg:'Kilogramo (kg)',litro:'Litro (l)',und:'Unidad (und)',cubeta:'Cubeta'};
+function measureBase(p){return measureBaseCodes[p.unit]||p.unit}
+function catalogUnitsFor(p,units,presentations){
+ const base=measureBase(p);
+ const activeCodes=new Set(presentations.filter(x=>x.product_id===p.id&&x.active===true).map(x=>x.unit_code));
+ return units.filter(u=>activeCodes.has(u.code)||(u.active===true&&u.recognized===true&&
+  (u.code===base||u.requires_configuration===true||u.base_unit===base)));
+}
+function catalogPresentationCard(products,units,presentations){
+ const section=el('details','card catalog-create');section.id='catalogMeasurements';
+ section.open=s.catalogUI.measureOpen;
+ section.addEventListener('toggle',()=>s.catalogUI.measureOpen=section.open);
+ section.append(el('summary','catalog-summary','Unidades y presentaciones comerciales'));
+ section.append(el('p','small','Elige el producto y configura cómo se vende. El inventario y el costo se conservan en la unidad base. Las equivalencias nuevas solo afectan compras futuras.'));
+ if(!products.length||!units.length)return append(section,empty('Crea un producto y verifica las unidades configuradas.'));
+ const initial=products.find(p=>p.id===s.catalogUI.measureProduct)||products[0];
+ const choose=select(products.map(p=>[p.id,p.name+' · '+p.sku]),initial.id);
+ choose.setAttribute('aria-label','Producto para configurar medidas');
+ const body=el('div');
+ function draw(){
+  const p=products.find(p=>p.id===choose.value);if(!p)return;
+  s.catalogUI.measureProduct=p.id;
+  const base=measureBase(p),known=catalogUnitsFor(p,units,presentations);
+  const active=presentations.filter(x=>x.product_id===p.id&&x.active===true);
+  body.replaceChildren();
+  body.append(append(el('div','row'),el('strong','','Unidad base: '+p.unit),el('span','small','Precio base: '+catalogMoney(p.sell_price))));
+  if(!known.length){body.append(empty('No existen medidas compatibles con este producto.'));return}
+  const unit=select(known.map(u=>[u.code,u.name]),known.some(u=>u.code===s.catalogUI.measureUnit)?s.catalogUI.measureUnit:(known.some(u=>u.code===base)?base:known[0].code));
+  unit.setAttribute('aria-label','Presentación comercial');
+  const form=el('form','catalog-form');
+  const fields=el('div');
+  const listing=el('div');
+  function drawForm(){
+   const u=known.find(x=>x.code===unit.value);if(!u)return;
+   s.catalogUI.measureUnit=u.code;
+   const old=active.find(x=>x.unit_code===u.code);
+   const baseUnit=u.code===base;
+   const configurable=!baseUnit&&u.requires_configuration===true;
+   const canEnable=u.active===true&&u.recognized===true&&(baseUnit||configurable||u.base_unit===base);
+   const fixed=baseUnit?1:u.factor;
+   const factor=catalogAmount(configurable?(old?.factor??null):fixed,3,0.001,'Equivalencia en unidad base');
+   factor.max='10000';factor.readOnly=!configurable;
+   if(configurable&&['und','cubeta'].includes(base)){factor.min='1';factor.step='1'}
+   const hint=el('p','small');
+   const preview=el('p','accent');
+   function drawHint(){
+    const n=Number(factor.value),valid=factor.value!==''&&Number.isFinite(n)&&n>0&&n<=10000;
+    hint.textContent=baseUnit?'La unidad base siempre equivale a 1 y no se puede deshabilitar.':configurable?'Escribe cuántas '+p.unit+' contiene una presentación de '+u.name.toLowerCase()+'. No se asume un peso o cantidad.':'La equivalencia estándar de esta unidad es fija.';
+    preview.textContent=valid?'1 '+u.name+' = '+quantity(n)+' '+p.unit+' · Precio estimado: '+(p.sell_price===null||p.sell_price===undefined?'Sin precio':catalogMoney(Number(p.sell_price)*n)):'Ingresa una equivalencia para calcular el precio.';
+   }
+   factor.addEventListener('input',drawHint);drawHint();
+   const save=catalogSubmit(old?'Guardar presentación':'Habilitar presentación');
+   save.disabled=!canEnable||baseUnit&&!!old&&Number(old.factor)===1;
+   const disable=btn('Deshabilitar presentación',()=>{
+    if(!old||baseUnit)return;
+    catalogWrite('¿Deshabilitar '+u.name+' para '+p.name+'? La unidad dejará de ofrecerse en nuevas compras. No se cambiarán pedidos anteriores.',()=>rpc('admin_catalog_set_presentation',{p_product_id:p.id,p_unit_code:u.code,p_expected_id:old.id,p_expected_factor:old.factor,p_factor:null,p_enabled:false}),'Presentación deshabilitada.');
+   },'danger');
+   disable.disabled=baseUnit||!old;
+   // Se reemplaza el listener del formulario para usar el estado que corresponde a la unidad actual.
+   form.onsubmit=e=>{
+    e.preventDefault();if(s.busy||!canEnable||save.disabled)return;
+    const n=readCatalogAmount(factor,3,0.001);
+    if(n===null||n>10000||configurable&&['und','cubeta'].includes(base)&&!Number.isInteger(n)||!configurable&&n!==Number(fixed)){msg('Equivalencia inválida. Comprueba la cantidad y la unidad base.',true);factor.focus();return}
+    if(old&&Number(old.factor)===n){msg('La equivalencia no ha cambiado.');return}
+    catalogWrite('¿Guardar '+u.name+' para '+p.name+' con equivalencia de '+quantity(n)+' '+p.unit+'? El cambio afectará nuevas cotizaciones; se conservan los registros anteriores.',()=>rpc('admin_catalog_set_presentation',{p_product_id:p.id,p_unit_code:u.code,p_expected_id:old?.id??null,p_expected_factor:old?.factor??null,p_factor:n,p_enabled:true}),'Presentación actualizada.');
+   };
+   fields.replaceChildren(field('Equivalencia en '+p.unit,factor),hint,preview,append(el('div','actions'),save,disable));
+  }
+  unit.addEventListener('change',()=>{if(!s.busy)drawForm()});
+  if(active.length){
+   const rows=active.map(x=>{
+    const u=units.find(y=>y.code===x.unit_code);
+    return [x.name||u?.name||x.unit_code,quantity(x.factor)+' '+p.unit,
+      p.sell_price===null||p.sell_price===undefined?'Sin precio':catalogMoney(Number(p.sell_price)*Number(x.factor)),
+      btn('Configurar',()=>{if(s.busy)return;unit.value=x.unit_code;drawForm()},'secondary small')];
+   });
+   listing.append(table(['Presentación activa','Equivalencia','Precio estimado','Acción'],rows));
+  }else listing.append(empty('El producto aún no tiene presentaciones activas.'));
+  body.append(listing,append(form,field('Presentación comercial',unit),fields));
+  drawForm();
+ }
+ choose.addEventListener('change',()=>{if(!s.busy){s.catalogUI.measureUnit='';draw()}});
+ section.append(field('Producto',choose),body);draw();
+ return section;
+}
+
 function catalogCreateForm(categories,units){
  const section=el('details','card catalog-create'),summary=el('summary','catalog-summary','Crear producto');
  section.append(summary);
@@ -486,10 +573,10 @@ function catalogCreateForm(categories,units){
  const sku=catalogLabelInput('Código SKU','Ej. PAPA-CRIOLLA',64);sku.minLength=2;sku.autocapitalize='characters';sku.spellcheck=false;
  const name=catalogLabelInput('Nombre del producto','Ej. Papa criolla',150);name.minLength=2;
  const cat=catalogRequiredSelect(categories.map(c=>[c.id,c.name]),'Categoría');
- const unit=catalogRequiredSelect(units.map(u=>[u,u]),'Unidad de venta');
+ const unit=catalogRequiredSelect(units.map(u=>[u,baseLabels[u]||u]),'Unidad base (inventario)');
  const price=catalogAmount(null,2,0.01,'Precio de venta en COP');
- append(form,append(el('div','subgrid'),field('Código SKU',sku),field('Nombre del producto',name),field('Categoría',cat),field('Unidad de venta',unit),field('Precio de venta (COP por unidad)',price)),
-  el('p','small','Usa una unidad comercial existente. Escribe los valores sin separadores de miles. El producto se creará inactivo hasta preparar su inventario.'),
+ append(form,append(el('div','subgrid'),field('Código SKU',sku),field('Nombre del producto',name),field('Categoría',cat),field('Unidad base (inventario)',unit),field('Precio de venta (COP por unidad base)',price)),
+  el('p','small','Elige la unidad base del inventario. Se preparan las presentaciones estándar compatibles. Los paquetes se configuran en Unidades y presentaciones comerciales. El producto se creará inactivo.'),
   catalogSubmit('Crear producto inactivo'));
  form.addEventListener('submit',e=>{
   e.preventDefault();if(s.busy)return;
@@ -501,13 +588,15 @@ function catalogCreateForm(categories,units){
 }
 async function adminCatalog(epoch,rev){
  if(s.profile?.role!=='admin')throw new Error('Acceso administrativo requerido.');
- const d=result(await rpc('admin_catalog_overview'));
+ const [d,m]=await Promise.all([rpc('admin_catalog_overview').then(result),rpc('admin_catalog_measurements').then(result)]);
  if(!isCurrent(epoch,rev))return empty('Sesión modificada.');
- const products=arr(d.products),categories=arr(d.categories),units=[...new Set(products.map(p=>p.unit).filter(u=>typeof u==='string'&&u.length))].sort((a,b)=>a.localeCompare(b,'es'));
+ const products=arr(d.products),categories=arr(d.categories),measureUnits=arr(m.units),presentations=arr(m.presentations);
+ const units=Object.keys(measureBaseCodes).filter(u=>measureUnits.some(x=>x.code===measureBaseCodes[u]&&x.active===true&&x.recognized===true));
  const categoryNames=new Map(categories.map(c=>[c.id,c.name]));
  const root=el('div');
  append(root,append(el('div','grid'),metric('Productos',products.length),metric('Activos',products.filter(p=>p.active===true).length),metric('Inactivos',products.filter(p=>p.active!==true).length)));
- root.append(catalogCreateForm(categories,units));
+ const measureCard=catalogPresentationCard(products,measureUnits,presentations);
+ root.append(catalogCreateForm(categories,units),measureCard);
  const search=catalogSearchInput('Buscar producto o SKU',s.catalogUI.search);
  const category=select([['','Todas las categorías'],...categories.map(c=>[c.id,c.name])],s.catalogUI.category);category.setAttribute('aria-label','Filtrar por categoría');if(!category.value)category.value='';
  const status=select([['','Todos los estados'],['active','Activos'],['inactive','Inactivos']],s.catalogUI.status);status.setAttribute('aria-label','Filtrar por estado');
@@ -528,14 +617,14 @@ async function adminCatalog(epoch,rev){
     catalogWrite('¿Cambiar el precio de '+p.name+' de '+catalogMoney(p.sell_price)+' a '+catalogMoney(value)+' por '+p.unit+'? Los pedidos anteriores conservan sus precios.',()=>rpc('admin_catalog_set_price',{p_product_id:p.id,p_expected_price:p.sell_price??null,p_new_price:value}),'Precio actualizado.');
    },'small');
    const controls=append(el('div','catalog-cell-edit'),price,save);
-   const actions=append(el('div','catalog-cell-actions'),btn('Ver inventario',()=>gotoCatalogInventory(p.id),'secondary small'));
+   const actions=append(el('div','catalog-cell-actions'),btn('Ver inventario',()=>gotoCatalogInventory(p.id),'secondary small'),btn('Medidas',()=>{if(s.busy)return;const pick=measureCard.querySelectorAll('select')[0];if(!pick)return;s.catalogUI.measureUnit='';pick.value=p.id;pick.dispatchEvent(new Event('change'));measureCard.open=true;s.catalogUI.measureOpen=true;measureCard.scrollIntoView({behavior:'smooth',block:'start'})},'secondary small'));
    if(p.active!==true)actions.append(btn('Activar venta',()=>catalogWrite('¿Activar la venta de '+p.name+'? El sistema verificará el precio y las existencias de un proveedor activo.',()=>rpc('admin_catalog_activate_product',{p_product_id:p.id}),'Producto activado para la venta.'),'small'));
    return [append(el('div','catalog-product'),el('strong','',p.name),el('span','small',p.sku)),categoryNames.get(p.category_id)||'—',p.unit,catalogStatus(p.active===true),controls,actions];
   });
-  const tbl=table(['Producto / SKU','Categoría','Unidad','Estado','Precio de venta (COP)','Acciones'],rows);tbl.classList.add('catalog-table');listing.append(tbl);
+  const tbl=table(['Producto / SKU','Categoría','Unidad base','Estado','Precio de venta base (COP)','Acciones'],rows);tbl.classList.add('catalog-table');listing.append(tbl);
  }
  search.addEventListener('input',()=>{if(!s.busy)draw()});category.addEventListener('change',()=>{if(!s.busy)draw()});status.addEventListener('change',()=>{if(!s.busy)draw()});draw();
- return append(root,card('Catálogo de productos',el('p','small','Los cambios de precio se aplican a nuevas compras; no reescriben pedidos anteriores.'),append(el('div','filter'),search,category,status),count,listing));
+ return append(root,card('Catálogo de productos',el('p','small','El precio corresponde a la unidad base. Las presentaciones convierten las cantidades y calculan sus precios para nuevas compras; no reescriben pedidos anteriores.'),append(el('div','filter'),search,category,status),count,listing));
 }
 function catalogLinkForm(products,linked,supplier){
  const section=card('Vincular producto al proveedor');
@@ -549,9 +638,9 @@ function catalogLinkForm(products,linked,supplier){
  const qty=catalogAmount(null,3,0,'Existencias libres');
  const form=el('form','catalog-form');
  const unitHint=el('p','small','Selecciona el producto para conocer la unidad.');
- function showUnit(){const p=available.find(p=>p.id===product.value);s.catalogUI.linkProduct=product.value;unitHint.textContent=p?'Unidad comercial: '+p.unit+'.':'Selecciona el producto para conocer la unidad.'}
+ function showUnit(){const p=available.find(p=>p.id===product.value);s.catalogUI.linkProduct=product.value;unitHint.textContent=p?'Unidad base de inventario: '+p.unit+'.':'Selecciona el producto para conocer la unidad.'}
  product.addEventListener('change',showUnit);if(chosen)showUnit();
- append(form,append(el('div','subgrid'),field('Producto',product),field('Costo de compra (COP por unidad)',cost),field('Existencias libres',qty)),unitHint,catalogSubmit('Vincular producto'));
+ append(form,append(el('div','subgrid'),field('Producto',product),field('Costo por unidad base (COP)',cost),field('Existencias libres en unidad base',qty)),unitHint,catalogSubmit('Vincular producto'));
  form.addEventListener('submit',e=>{
   e.preventDefault();if(s.busy)return;
   const p=available.find(p=>p.id===product.value),c=readCatalogAmount(cost,2,0),q=readCatalogAmount(qty,3,0);
@@ -571,7 +660,7 @@ async function adminInventory(epoch,rev){
  const choice=select(suppliers.map(x=>[x.id,x.name+' · '+x.code+(x.active===true?'':' (inactivo)')]),supplier.id);
  choice.setAttribute('aria-label','Proveedor');
  choice.addEventListener('change',()=>{if(s.busy)return;s.catalogUI.supplierId=choice.value;s.catalogUI.inventorySearch='';render()});
- root.append(card('Inventario por proveedor',el('p','small','Información privada de PeraCo. Registra solamente existencias libres para venta, descontando las reservas vigentes.'),field('Proveedor',choice),catalogStatus(supplier.active===true)));
+ root.append(card('Inventario por proveedor',el('p','small','Información privada de PeraCo. Registra solamente existencias libres en la unidad base de cada producto, descontando las reservas vigentes. El sistema convierte las presentaciones comerciales al reservar inventario.'),field('Proveedor',choice),catalogStatus(supplier.active===true)));
  const response=result(await rpc('admin_catalog_inventory',{p_supplier_id:supplier.id}));
  if(!isCurrent(epoch,rev))return empty('Sesión modificada.');
  const linked=arr(response.inventory);
@@ -597,7 +686,7 @@ async function adminInventory(epoch,rev){
    if(supplier.active!==true){save.disabled=true;c.disabled=true;qty.disabled=true;}
    return [append(el('div','catalog-product'),el('strong','',i.name),el('span','small',i.sku)),i.unit,catalogStatus(i.product_active===true),c,qty,save];
   });
-  const tbl=table(['Producto / SKU','Unidad','Producto','Costo de compra (COP)','Existencias libres','Acción'],data);tbl.classList.add('catalog-table');listing.append(tbl);
+  const tbl=table(['Producto / SKU','Unidad base','Producto','Costo por unidad base (COP)','Existencias libres (unidad base)','Acción'],data);tbl.classList.add('catalog-table');listing.append(tbl);
  }
  localSearch.addEventListener('input',()=>{if(!s.busy)draw()});draw();
  return append(root,card('Existencias de '+supplier.name,append(el('div','filter'),localSearch),count,listing));
@@ -623,7 +712,7 @@ async function restaurantOrders(){
  const list=el('div');
  const update=()=>{const q=search.value.trim().toLowerCase();const shown=orders.filter(o=>(!filter.value||filter.value===o.status)&&(!q||tx(o.order_code).toLowerCase().includes(q)));list.replaceChildren();if(!shown.length){list.append(empty('No tienes pedidos para estos filtros.'));return;}
  for(const o of shown){const details=el('details','card'),summary=el('summary','order-summary');append(summary,append(el('span','order-info'),el('strong','',o.order_code),el('span','small',date(o.created_at))),pill(o.status),el('strong','order-total',money(o.total)));details.append(summary);
- const items=arr(o.items);append(details,el('p','small','Canal: '+tx(o.source_channel)),items.length?table(['Producto','Cantidad','Precio por unidad','Subtotal'],items.map(i=>[i.product,quantity(i.quantity)+' '+tx(i.unit),money(i.unit_price),money(i.subtotal)])):empty('Sin detalle de productos.'));list.append(details)} };
+ const items=arr(o.items);append(details,el('p','small','Canal: '+tx(o.source_channel)),items.length?table(['Producto','Cantidad solicitada','Equivalencia base','Precio/presentación','Subtotal'],items.map(i=>[i.product,quantity(i.requested_quantity??i.quantity)+' '+tx(i.requested_unit??i.unit),quantity(i.quantity)+' '+tx(i.unit),catalogMoney(i.requested_unit_price??i.unit_price),catalogMoney(i.subtotal)])):empty('Sin detalle de productos.'));list.append(details)} };
  search.addEventListener('input',update);filter.addEventListener('change',update);update();
  return append(root,card('Historial de pedidos',el('p','small','Últimos 50 pedidos confirmados, en proceso o finalizados. Los indicadores corresponden a pedidos creados en los últimos 30 días.'),append(el('div','filter'),search,filter),list));
 }
@@ -647,7 +736,7 @@ async function supplierOrders(){
  for(const [label,status] of transitions[o.status]||[])actions.append(btn(label,()=>act('¿'+label+' la orden '+o.internal_code+'?',()=>rpc('supplier_update_order_status',{p_supplier_order_id:o.id,p_new_status:status})),status==='rejected'?'danger':''));c.append(actions);root.append(c)}
  if(!os.length)root.append(empty('No tienes órdenes asignadas.'));return root;
 }
-async function inventory(){const d=arr(await rpc('supplier_panel_inventory')),r=card('Inventario disponible',el('p','muted','Actualiza únicamente las existencias libres para venta, descontando las reservas vigentes. Las cantidades se verifican antes de guardar.'));
+async function inventory(){const d=arr(await rpc('supplier_panel_inventory')),r=card('Inventario disponible',el('p','muted','Actualiza únicamente las existencias libres en la unidad base, descontando las reservas vigentes. Las presentaciones comerciales se convierten a esa unidad. Las cantidades se verifican antes de guardar.'));
  if(!d.length)return append(r,empty('No tienes productos asignados.'));
  for(const x of d){const v=el('input');v.type='number';v.min='0';v.max='999999999.999';v.step='0.001';v.value=String(x.available_quantity??'');v.setAttribute('aria-label','Existencias libres de '+x.product_name);
  const save=btn('Guardar',()=>{const n=Number(v.value);if(!v.value.trim()||!Number.isFinite(n)||n<0||n>=1000000000||!v.checkValidity()){msg('Ingresa una cantidad válida con hasta tres decimales.',true);return}act('¿Actualizar existencias libres de '+x.product_name+' a '+quantity(n)+'?',()=>rpc('supplier_panel_set_stock',{p_inventory_id:x.inventory_id,p_expected_quantity:x.available_quantity,p_new_quantity:n}))},'small');
